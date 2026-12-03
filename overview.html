@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Progress Boards Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--line:#E1E4EA;--line2:#EEF0F3;--ink:#14171C;--ink2:#3A404B;--muted:#5B6270;--blue:#1F4FC4;--blue2:#163A92;--up:#1B7340;--down:#B4490B;--warnbg:#FDF0E6;--track:#E8EBF0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif}
+a{color:var(--blue)}a:hover{color:var(--blue2)}
+h1,h2,.big{font-family:'Space Grotesk',sans-serif}
+.wrap{max-width:1300px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:22px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{margin:0;font-size:30px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:1px solid #D5D9E0;border-radius:8px;overflow:hidden;background:#fff}
+.seg button{height:40px;padding:0 14px;border:0;background:#fff;font:600 14px Inter;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--blue);color:#fff}
+.lnk{background:none;border:0;color:var(--blue);font:500 13px Inter;cursor:pointer;padding:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kpis .card{gap:5px}
+.kpis .big{font-size:30px;font-weight:700}
+.small{font-size:12px;color:var(--muted)}
+.up{color:var(--up)}.flat{color:var(--muted)}.down{color:var(--down)}
+.cols{display:grid;grid-template-columns:repeat(var(--ncol,3),minmax(0,1fr));gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px}
+@media (max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+a.bc{text-decoration:none;color:inherit}
+a.bc:hover{border-color:var(--blue);box-shadow:0 2px 10px rgba(20,23,28,.08)}
+.bh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bn{font-family:'Space Grotesk';font-size:19px;font-weight:600}
+.open{font-size:13px;font-weight:600;color:var(--blue);white-space:nowrap}
+.pr{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.pr .big{font-size:42px;font-weight:700;line-height:1}
+.deltas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#F7F8FA;border-radius:8px;padding:9px 11px}
+.deltas b{font-size:15px}
+.step{display:grid;grid-template-columns:112px 1fr 50px;align-items:center;gap:10px;font-size:13px}
+.bar{position:relative;height:8px;background:var(--track);border-radius:4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--blue)}
+.bar.tall{height:12px;border-radius:6px}.bar.tall i{border-radius:6px}
+.bar .mk{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--ink2);border-top:1px solid var(--line2);padding-top:10px}
+.warn{font-size:12.5px;color:var(--down);background:var(--warnbg);border-radius:8px;padding:7px 10px}
+.flag{border-color:#F2C9A8}
+h2{margin:0;font-size:19px}
+.hrow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 11px;text-align:right;font-size:13.5px;white-space:nowrap;border-bottom:1px solid var(--line2)}
+th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:600;font-size:12.5px}
+.pill.Red{background:#FBE4E1;color:#A4281B}.pill.Yellow{background:var(--warnbg);color:#9A4208}.pill.Green{background:#E3F2E8;color:var(--up)}
+.gain{display:inline-block;min-width:54px;padding:4px 8px;border-radius:6px;font-weight:600}
+.cat{display:grid;grid-template-columns:130px 1fr 170px;align-items:center;gap:10px;font-size:13px}
+details summary{cursor:pointer;font-weight:600}
+.login{max-width:380px;margin:12vh auto;padding:0 20px}
+.login form{display:flex;flex-direction:column;gap:12px}
+input[type=password]{height:44px;border:1px solid #D5D9E0;border-radius:8px;padding:0 12px;font:15px Inter}
+.btn{height:44px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:600 15px Inter;cursor:pointer}
+.btn:disabled{opacity:.6}
+.err{color:var(--down);font-size:13px;min-height:18px}
+.modal{position:fixed;inset:0;background:rgba(20,23,28,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{width:100%;max-width:380px}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">Loading…</div></div>
+<script>
+(function(){
+'use strict';
+var API='https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/overview-api';
+var D=null, period=Number(ls('ov_period')||7), busy=false;
+
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function $(id){return document.getElementById(id);}
+function call(body){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){
+    return r.json().catch(function(){return {error:'server',message:'The server didn\'t answer properly.'};}).then(function(j){
+      if(!r.ok||j.error){var e=new Error(j.message||'Something went wrong.');e.code=j.error;throw e;}return j;});
+  },function(){throw new Error('Can\'t reach the server. Check the internet connection.');});
+}
+
+// ---------- sign in ----------
+function showLogin(msg){
+  $('app').innerHTML='<div class="login"><div class="card"><h1 style="font-size:24px">Progress boards overview</h1>'+
+    '<form id="lf"><label class="lbl" for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" autofocus>'+
+    '<div class="err" id="le">'+esc(msg||'')+'</div><button class="btn" id="lb" type="submit">Sign in</button></form></div></div>';
+  $('lf').onsubmit=function(ev){ev.preventDefault();var b=$('lb');b.disabled=true;$('le').textContent='';
+    call({action:'login',password:$('pw').value}).then(function(j){ls('ov_token',j.token);load();},
+      function(e){b.disabled=false;$('le').textContent=e.message;});};
+}
+function load(){
+  var t=ls('ov_token');if(!t)return showLogin();
+  if(busy)return;busy=true;
+  call({action:'data',token:t}).then(function(j){busy=false;D=j;render();},function(e){busy=false;
+    if(e.code==='signin'){ls('ov_token',null);showLogin(e.message);}
+    else if(D){render(e.message);} else $('app').innerHTML='<div class="wrap"><div class="warn">'+esc(e.message)+'</div><button class="lnk" onclick="location.reload()">Try again</button></div>';});
+}
+
+// ---------- numbers ----------
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+function dAdd(s,n){var d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function mon(s){var d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
+function pctAt(b,day){var v=null;for(var i=0;i<b.days.length;i++){if(b.days[i].day<=day)v=b.days[i].pct;else break;}return v;}
+function mhBetween(b,a,z){var s=0,any=false;b.days.forEach(function(x){if(x.day>a&&x.day<=z&&x.mh!=null){s+=x.mh;any=true;}});return any?s:null;}
+function gain(b,a,z){var p1=pctAt(b,z),p0=pctAt(b,a);if(p1==null)return null;return p1-(p0==null?(b.days.length?b.days[0].pct:0):p0);}
+function sign(v){return v==null?'–':(v>0.05?'▲ '+f1(v):v<-0.05?'▼ '+f1(Math.abs(v)):'0.0')+' pts';}
+function cls(v){return v==null?'flat':v>0.05?'up':v<-0.05?'down':'flat';}
+function money(v){if(v==null||v===''||isNaN(Number(v)))return '–';v=Number(v);var a=Math.abs(v),s=v<0?'−':'';
+  return s+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?Math.round(a/1e3).toLocaleString()+'k':Math.round(a).toLocaleString());}
+function frac(v){if(v==null||v===''||isNaN(Number(v)))return null;v=Number(v);return Math.abs(v)<=1.5?v*100:v;}
+function pctTxt(v){var x=frac(v);return x==null?'–':f1(x)+'%';}
+function workdaysSince(b){ // workdays (Mon-Fri) since the last day this board gained
+  var last=null;for(var i=b.days.length-1;i>0;i--){if(b.days[i].pct-b.days[i-1].pct>0.05){last=b.days[i].day;break;}}
+  if(!last)return null;var n=0;for(var d=dAdd(last,1);d<=b.today;d=dAdd(d,1)){var w=new Date(d+'T12:00:00Z').getUTCDay();if(w>0&&w<6&&d<b.today)n++;}return n;}
+function spark(b){var a=b.days.slice(-30);if(a.length<2)return '';var lo=Math.min.apply(null,a.map(function(x){return x.pct;})),hi=Math.max.apply(null,a.map(function(x){return x.pct;})),sp=(hi-lo)||1;
+  var pts=a.map(function(x,i){return (4+i*162/(a.length-1)).toFixed(1)+','+(40-(x.pct-lo)/sp*36).toFixed(1);}).join(' ');
+  return '<svg width="170" height="44" viewBox="0 0 170 44" role="img" aria-label="Last 30 days"><polyline points="'+pts+'" fill="none" stroke="'+(hi-lo>0.05?'#1F4FC4':'#B4490B')+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
+function budgetRow(id){if(!D.budget||!D.budget.rows||!id)return null;for(var i=0;i<D.budget.rows.length;i++)if(D.budget.rows[i].id===id)return D.budget.rows[i];return null;}
+function contract(v){var c=Number(v['Revised contract']);if(!c)c=Number(v['Original contract'])+Number(v['Approved change orders']||0);return c||0;}
+var PN={1:['Today','Yesterday','day'],7:['Last 7 days','Prior 7 days','7 days'],30:['Last 30 days','Prior 30 days','30 days']};
+
+// ---------- page ----------
+function render(errMsg){
+  var act=D.boards.filter(function(b){return b.status==='active';}), fin=D.boards.filter(function(b){return b.status!=='active';});
+  var P=PN[period]||PN[7];
+  var stat=act.map(function(b){var z=b.today,a=dAdd(z,-period),aa=dAdd(z,-2*period);
+    var g=gain(b,a,z),pg=gain(b,aa,a),mh=mhBetween(b,a,z),pmh=mhBetween(b,aa,a);
+    return {b:b,pct:b.days.length?b.days[b.days.length-1].pct:0,g:g,pg:pg,mh:mh,per:mh?g/mh*100:null,pper:pmh?pg/pmh*100:null,idle:workdaysSince(b)};});
+  var avg=stat.length?stat.reduce(function(s,x){return s+x.pct;},0)/stat.length:0;
+  var avgG=stat.length?stat.reduce(function(s,x){return s+(x.g||0);},0)/stat.length:0;
+  var avgPG=stat.length?stat.reduce(function(s,x){return s+(x.pg||0);},0)/stat.length:0;
+  var gm=0,mm=0,pgm=0,pmm=0;stat.forEach(function(x){if(x.mh){gm+=x.g||0;mm+=x.mh;}var a=dAdd(x.b.today,-period),aa=dAdd(x.b.today,-2*period),pm=mhBetween(x.b,aa,a);if(pm){pgm+=x.pg||0;pmm+=pm;}});
+  var per=mm?gm/mm*100:null,pper=pmm?pgm/pmm*100:null;
+  // billing vs progress, over jobs with contract values
+  var unb=0,anyBill=false,billJobs=[];
+  stat.forEach(function(x){var r=budgetRow(x.b.ssRow);if(!r)return;var c=contract(r.v);if(!c)return;anyBill=true;unb+=c*x.pct/100-Number(r.v['Billed to date']||0);if(billJobs.indexOf(x.b.name)<0)billJobs.push(x.b.name);});
+  var look=stat.filter(function(x){return (x.idle!=null&&x.idle>=2)||x.b.warn;});
+
+  var s='<div class="wrap"><div class="top"><div><h1>Progress boards overview</h1><div class="sub">'+
+    'Live as of '+new Date(D.generatedAt).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+
+    (D.lastSync?' · last saved to history '+new Date(D.lastSync).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+'</div></div>'+
+    '<div class="ctrls"><div class="seg" role="group" aria-label="Period">'+[1,7,30].map(function(p){return '<button type="button" data-p="'+p+'" class="'+(p===period?'on':'')+'">'+(p===1?'Day':p===7?'Week':'Month')+'</button>';}).join('')+'</div>'+
+    '<button class="lnk" id="rf" type="button">Refresh</button><button class="lnk" id="cp" type="button">Change password</button><button class="lnk" id="so" type="button">Sign out</button></div></div>';
+  if(errMsg)s+='<div class="warn">'+esc(errMsg)+'</div>';
+
+  s+='<div class="kpis">'+
+    '<div class="card"><div class="lbl">Active boards, average complete</div><div class="big">'+f1(avg)+'%</div><div style="font-size:14px"><span class="'+cls(avgG)+'">'+sign(avgG)+' · '+P[2]+'</span> <span class="flat">vs '+f1(avgPG)+' before</span></div><div class="small">Plain average of '+stat.length+' active boards</div></div>'+
+    '<div class="card"><div class="lbl">Gained per 100 man-hours</div><div class="big">'+(per==null?'–':f1(per)+' pts')+'</div><div style="font-size:14px"><span class="flat">'+(pper==null?'no hours the period before':'was '+f1(pper)+' the period before')+'</span></div><div class="small">Boards with crew hours logged, last '+P[2]+'</div></div>'+
+    '<div class="card"><div class="lbl">Billing vs progress</div><div class="big">'+(anyBill?money(Math.abs(unb)):'–')+'</div><div style="font-size:14px">'+(anyBill?'<span class="'+(unb>0?'down':'up')+'">'+(unb>0?'Work done, not yet billed':'Billed ahead of the work')+'</span>':'<span class="flat">No contract values yet</span>')+'</div><div class="small">'+(anyBill?esc(billJobs.join(', ')):'Enter contract values in the Project Summary')+'</div></div>'+
+    '<div class="card'+(look.length?' flag':'')+'"><div class="lbl">Needs a look</div><div class="big" style="color:'+(look.length?'var(--down)':'var(--up)')+'">'+(look.length?look.length+' board'+(look.length>1?'s':''):'All moving')+'</div><div style="font-size:13.5px">'+
+      (look.length?look.map(function(x){return esc(x.b.name)+': '+(x.b.warn?'see card':x.idle==null?'no progress logged yet':'no progress in '+x.idle+' workdays');}).join('<br>'):'Every active board gained in the last 2 workdays')+'</div></div>'+
+    '</div>';
+
+  // board cards by column
+  var ncol=Math.max(1,Math.max.apply(null,act.map(function(b){return b.col||1;}).concat([1])));
+  s+='<div class="cols" style="--ncol:'+ncol+'">';
+  for(var c=1;c<=ncol;c++){s+='<div class="col">';stat.filter(function(x){return (x.b.col||1)===c;}).forEach(function(x){s+=cardHtml(x,P);});s+='</div>';}
+  s+='</div>';
+
+  s+=budgetHtml();
+  s+=weeksHtml(act);
+  if(fin.length){s+='<div class="card"><details><summary>Finished jobs ('+fin.length+')</summary><div style="margin-top:12px" class="tw"><table><thead><tr><th>Board</th><th>Final %</th><th>Last day logged</th><th></th></tr></thead><tbody>'+
+    fin.map(function(b){var l=b.days[b.days.length-1];return '<tr><td>'+esc(b.name)+'</td><td>'+(l?f1(l.pct)+'%':'–')+'</td><td>'+(l?l.day:'–')+'</td><td><a href="'+esc(b.url)+'">Open board</a></td></tr>';}).join('')+
+    '</tbody></table></div></details></div>';}
+  s+='<div class="small">Boards are listed in the Supabase table ov_boards (status, column, Project Summary row). History is saved at 7 AM, 11 AM, 3 PM, 7 PM and 1 AM Central (job overview-sync).</div></div>';
+  $('app').innerHTML=s;
+  document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){period=Number(b.getAttribute('data-p'));ls('ov_period',String(period));render();};});
+  $('rf').onclick=load; $('so').onclick=function(){ls('ov_token',null);D=null;showLogin();}; $('cp').onclick=pwForm;
+}
+
+function cardHtml(x,P){
+  var b=x.b,last=b.days[b.days.length-1],steps=(last&&last.steps)||[];
+  var h='<a class="card bc" href="'+esc(b.url)+'" target="_blank" rel="noopener">'+
+    '<div class="bh"><div><div class="bn">'+esc(b.name)+'</div><div class="small" style="font-size:13px">'+esc(b.descr||'')+'</div></div><span class="open">Open board →</span></div>'+
+    '<div class="pr"><div class="big">'+f1(x.pct)+'%</div>'+spark(b)+'</div>'+
+    '<div class="deltas"><div><div class="lbl">'+P[0]+'</div><b class="'+cls(x.g)+'">'+sign(x.g)+'</b></div><div><div class="lbl">'+P[1]+'</div><b class="flat">'+(x.pg==null?'–':f1(x.pg)+' pts')+'</b></div>'+
+    '<div><div class="lbl">Per 100 MH</div><b class="flat">'+(x.per==null?'–':f1(x.per)+' pts')+'</b></div></div>';
+  if(steps.length>1||(steps.length===1&&steps[0].label!=='Install (by bays)'))
+    h+='<div style="display:flex;flex-direction:column;gap:7px">'+steps.map(function(t){return '<div class="step"><span style="color:var(--ink2)">'+esc(t.label)+'</span><div class="bar"><i style="width:'+Math.min(100,t.pct)+'%"></i></div><span style="text-align:right;font-weight:600">'+f1(t.pct)+'%</span></div>';}).join('')+'</div>';
+  h+='<div class="foot"><span>Man-hours, '+P[2]+': <b>'+(x.mh==null?(b.days.some(function(d){return d.mh!=null;})?'0':'not logged on this board'):Math.round(x.mh).toLocaleString())+'</b></span>'+
+    (x.pper!=null?'<span>Per 100 MH before: <b>'+f1(x.pper)+'</b></span>':'')+'</div>';
+  var r=budgetRow(b.ssRow);
+  if(r){var c=contract(r.v),billed=Number(r.v['Billed to date']||0);
+    if(c){var bp=billed/c*100,gap=x.pct-bp;
+      h+='<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px;gap:8px"><span class="lbl">Billing vs progress</span><span class="'+(gap>0?'down':'up')+'" style="font-weight:600">'+(Math.abs(gap)<0.05?'Even':gap>0?f1(gap)+' pts done, not billed':f1(-gap)+' pts billed ahead')+'</span></div>'+
+        '<div class="bar tall"><i style="width:'+Math.min(100,x.pct)+'%"></i><span class="mk" style="left:calc('+Math.min(100,bp)+'% - 1px)"></span></div>'+
+        '<div class="small">Blue = progress · black line = billed ('+f1(bp)+'% of '+money(c)+')</div></div>';}
+    else h+='<div class="small" style="font-size:13px">Billing: no contract value in the Project Summary yet</div>';}
+  else h+='<div class="small" style="font-size:13px">Billing: not in the budget tracker yet</div>';
+  if(b.warn)h+='<div class="warn">'+esc(b.warn)+'</div>';
+  return h+'</a>';
+}
+
+function budgetHtml(){
+  var B=D.budget,s='<div class="card"><div class="hrow"><h2>Job budget</h2><span class="small" style="font-size:13px">From the Smartsheet Project Summary'+
+    (D.budgetAt?' · read '+new Date(D.budgetAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+
+    (B&&B.permalink?' · <a href="'+esc(B.permalink)+'" target="_blank" rel="noopener">Open in Smartsheet</a>':'')+'</span></div>';
+  if(D.budgetErr)s+='<div class="warn">Couldn\'t read the Project Summary: '+esc(D.budgetErr)+'</div>';
+  if(!B||!B.rows||!B.rows.length)return s+'<div class="empty">No jobs in the Project Summary yet.</div></div>';
+  var parents=B.rows.filter(function(r){return !r.parent;});
+  s+='<div class="tw"><table><thead><tr><th>Job / contract</th><th>Contract</th><th>Billed</th><th>Paid</th><th>Cost to date</th><th>Budget spent</th><th>% complete</th><th>Spend vs progress</th><th>Proj. margin</th><th>Cash position</th></tr></thead><tbody>';
+  function row(r,kid){var v=r.v,c=contract(v),cash=Number(v['Cash position']);
+    return '<tr><td style="'+(kid?'padding-left:26px;color:var(--ink2)':'font-weight:700')+'">'+esc(v['Project']||'')+'</td><td>'+(c?money(c):'–')+'</td><td>'+money(v['Billed to date'])+'</td><td>'+money(v['Paid to date'])+'</td><td>'+money(v['Total cost to date'])+'</td>'+
+      '<td>'+pctTxt(v['% of budget spent'])+'</td><td>'+pctTxt(v['% complete'])+'</td><td>'+(v['Spend vs progress']?'<span class="pill '+esc(v['Spend vs progress'])+'">'+esc(v['Spend vs progress'])+'</span>':'–')+'</td>'+
+      '<td>'+money(v['Projected margin'])+(v['Projected margin %']!=null&&v['Projected margin %']!==''?' ('+pctTxt(v['Projected margin %'])+')':'')+'</td>'+
+      '<td class="'+(isNaN(cash)?'':cash<0?'down':'up')+'" style="font-weight:600">'+money(v['Cash position'])+'</td></tr>';}
+  parents.forEach(function(p){s+=row(p,false);B.rows.filter(function(r){return r.parent===p.id;}).forEach(function(k){s+=row(k,true);});});
+  s+='</tbody></table></div>';
+  // spending by category per job
+  var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Supplies','Budget - Supplies',['Supplies to date']],['Other','Budget - Other',['Other to date']]];
+  s+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px">';
+  parents.forEach(function(p){var v=p.v,done=frac(v['% complete']);
+    var any=cats.some(function(c){return Number(v[c[1]])>0;});
+    s+='<div style="display:flex;flex-direction:column;gap:9px"><div class="lbl">'+esc(v['Project'])+': spent vs budget by category</div>';
+    if(!any)s+='<div class="small" style="font-size:13px">Category budgets aren\'t entered yet. Spent so far: '+cats.map(function(c){var t=c[2].reduce(function(a,k){return a+Number(v[k]||0);},0);return c[0]+' '+money(t);}).join(' · ')+'</div>';
+    else{cats.forEach(function(c){var bud=Number(v[c[1]]||0),sp=c[2].reduce(function(a,k){return a+Number(v[k]||0);},0),pc=bud?sp/bud*100:0;
+      s+='<div class="cat"><span style="color:var(--ink2)">'+c[0]+'</span><div class="bar tall"><i style="width:'+Math.min(100,pc)+'%;background:'+(done!=null&&pc>done+1?'#C2570C':'#1F4FC4')+'"></i>'+(done!=null?'<span class="mk" style="left:calc('+Math.min(100,done)+'% - 1px)"></span>':'')+'</div><span style="text-align:right"><b>'+money(sp)+'</b> of '+(bud?money(bud):'–')+'</span></div>';});
+      s+='<div class="small">Bar = share of the category budget spent'+(done!=null?' · black line = % complete ('+f1(done)+'%) · orange = spending ahead of progress':'')+'</div>';}
+    s+='</div>';});
+  var notIn=D.boards.filter(function(b){return b.status==='active'&&!budgetRow(b.ssRow);}).map(function(b){return b.name;});
+  if(notIn.length)s+='<div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink2);background:#F7F8FA;border-radius:8px;padding:12px 14px"><div class="lbl">Not in the budget tracker yet</div><div>'+esc(notIn.join(', '))+'</div><div class="small">These show progress only until their contract, budgets and milestones are added.</div></div>';
+  return s+'</div></div>';
+}
+
+function weeksHtml(act){
+  if(!act.length)return '';
+  var today=act.map(function(b){return b.today;}).sort().pop(),m=mon(today),wk=[];for(var i=5;i>=0;i--)wk.push(dAdd(m,-7*i));
+  var s='<div class="card"><div class="hrow"><h2>Points gained per week</h2><span class="small" style="font-size:13px">Weeks start Monday · darker = bigger week · orange = no gain</span></div><div class="tw"><table style="min-width:720px"><thead><tr><th class="lbl">Board</th>'+
+    wk.map(function(w,i){return '<th class="lbl">'+(i===5?'This week':new Date(w+'T12:00:00Z').toLocaleDateString([], {month:'short',day:'numeric',timeZone:'UTC'}))+'</th>';}).join('')+'</tr></thead><tbody>';
+  act.slice().sort(function(a,b){return (a.col-b.col)||(a.sort-b.sort);}).forEach(function(b){
+    s+='<tr><td style="font-weight:600">'+esc(b.name)+'</td>';
+    wk.forEach(function(w){var z=dAdd(w,6)>b.today?b.today:dAdd(w,6),first=b.days.length?b.days[0].day:null;
+      if(!first||first>z){s+='<td><span class="small">–</span></td>';return;}
+      var g=gain(b,dAdd(w,-1),z);var a=Math.min(Math.abs(g||0)/5,1);
+      var bg=Math.abs(g||0)<0.05?'#FDF0E6':(g>0?'rgba(31,79,196,'+(0.08+a*0.5).toFixed(2)+')':'#FBE4E1');
+      var fg=Math.abs(g||0)<0.05?'#B4490B':(g>0?(a>0.7?'#0E1F4D':'#14171C'):'#A4281B');
+      s+='<td><span class="gain" style="background:'+bg+';color:'+fg+'">'+(g>0.05?'+':'')+f1(g||0)+'</span></td>';});
+    s+='</tr>';});
+  return s+'</tbody></table></div></div>';
+}
+
+function pwForm(){
+  var m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="card"><h2>Change password</h2><form id="pf" style="display:flex;flex-direction:column;gap:10px">'+
+    '<label class="lbl" for="po">Current password</label><input type="password" id="po" autocomplete="current-password">'+
+    '<label class="lbl" for="pn">New password (8+ characters)</label><input type="password" id="pn" autocomplete="new-password">'+
+    '<div class="err" id="pe"></div><div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1">Save</button><button class="btn" type="button" id="px" style="flex:1;background:#5B6270">Cancel</button></div></form></div>';
+  document.body.appendChild(m);$('po').focus();
+  $('px').onclick=function(){m.remove();};
+  $('pf').onsubmit=function(ev){ev.preventDefault();$('pe').textContent='';
+    call({action:'password',token:ls('ov_token'),old:$('po').value,new:$('pn').value}).then(function(){m.querySelector('.card').innerHTML='<h2>Password changed</h2><div>Other signed-in browsers were signed out.</div><button class="btn" type="button" id="pk">OK</button>';$('pk').onclick=function(){m.remove();};},
+      function(e){$('pe').textContent=e.message;});};
+}
+
+load();
+setInterval(function(){if(D&&document.visibilityState==='visible')load();},10*60*1000);
+})();
+</script>
+</body>
+</html>
