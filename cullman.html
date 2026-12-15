@@ -238,6 +238,9 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .tg-prep{color:#0F8A8A}
 @media (max-width:640px){.brow{grid-template-columns:70px minmax(0,1fr) 96px}.brow .k span{display:none}.hv-ratio{font-size:42px}}
 
+.hv-sub{display:flex;flex-wrap:wrap;gap:8px 28px;margin:2px 0 4px;font-size:13.5px;color:var(--muted)}
+.hv-sub b{font:700 20px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);margin-right:6px}
+.hv-sub small{display:block;font-size:12px}
 </style>
 </head>
 <body>
@@ -302,6 +305,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
     <div id="hv-body" hidden>
       <p class="hv-lede" id="hv-lede"></p>
       <div class="hv-hero"><div class="hv-ratio" id="hv-ratio">–</div><p id="hv-note"></p></div>
+      <div class="hv-sub" id="hv-sub" hidden></div>
 
       <section class="hv-sec" aria-labelledby="hv-h1">
         <h2 id="hv-h1">Every drop type at a glance</h2>
@@ -863,6 +867,23 @@ function renderHours(){
   if(firstClock){let run=0;Ck=weeks.map((wk,i)=>{if(wk<firstClock)return null;if(wk===firstClock)run=i?Sp[i-1]:0;run+=clockWk[wk]||0;return Math.round(run)})}
   document.getElementById('hv-clock-key').hidden=!Ck;
   if(Ck)document.getElementById('hv-burn-how').textContent+=' The purple line is time clock hours for ELEC employees, starting the week the clock went live from the board’s total up to then; when it runs above spent, hours worked aren’t all being logged on the board.';
+
+  // time clock rating (Dec 2026): earned ÷ time clock hours is the headline once the clock has hours; the crew-logged
+  // rating and the unlogged hours sit under it. Time clock total = board hours before the clock went live + clock hours since.
+  const subEl=document.getElementById('hv-sub');
+  const tC=Ck?Ck[Ck.length-1]:null;
+  if(tC>0){
+    const tcR=tE/tC,unl=tC-tS;
+    document.getElementById('hv-lede').innerHTML='Electrical has earned <b>'+fmtH(tE)+'</b> of its <b>'+fmtH(tB)+'</b> budgeted hours. The time clock shows <b>'+fmtH(tC)+'</b> hours paid getting there; <b>'+fmtH(tS)+'</b> of them are logged on the board'+(typeof prepLogged!=='undefined'&&prepLogged?' (including '+fmtH(prepLogged)+' prep hours)':'')+'.';
+    ratioEl.textContent=r2(tcR);ratioEl.className='hv-ratio '+toneTxt(tcR);
+    document.getElementById('hv-note').innerHTML='Earned ÷ time clock hours: every paid hour, logged on the board or not. '+
+      (tcR>=1?'At or above 1.00, the work is coming in at or under budget.':'Below 1.00 means each paid hour is buying less than an hour of budgeted work.')+
+      (tE>0?' At this rate the full scope would take about <b>'+fmtH(tC/done)+'</b> paid hours against '+fmtH(tB)+' budgeted. The job is '+Math.round(done*100)+'% complete, so this forecast will move a lot early on.':'');
+    subEl.innerHTML='<span><b class="'+toneTxt(tR)+'">'+(tR==null?'–':r2(tR))+'</b>Crew-logged rating<small>earned ÷ hours logged on the board</small></span>'+
+      '<span><b class="'+(unl>tC*0.1?'tg-bad':'')+'">'+fmtH(Math.max(0,unl))+' h</b>Not logged on the board<small>time clock minus board hours since the clock went live</small></span>'+
+      '<span style="flex-basis:100%"><small>Time clock hours are raw punches before lunch deductions, so the time clock rating reads a little low.'+((H.clockNotes||[]).some(n=>n.adj)?' Manual adjustments are included (see Weekly burn).':'')+'</small></span>';
+    subEl.hidden=false;
+  }else subEl.hidden=true;
   drawBurn(weeks,E,Sp,P,Ck);
   // prep ahead/over section
   const hp=document.getElementById('hv-prep');hp.hidden=!PP;
