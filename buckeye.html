@@ -192,6 +192,28 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .tab{font:600 14px var(--sans);height:42px;padding:0 18px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;margin-right:4px}
 .tab[aria-selected="true"]{background:var(--grid);border-color:var(--grid);color:var(--bg)}
 .tabpane{display:flex;flex-direction:column;gap:18px}
+/* Milestones tab */
+.ms-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.ms-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ms-k{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}.ms-k .l{font-size:12.5px;color:var(--muted)}.ms-k .v{font:700 26px var(--mono)}.ms-k .s{font-size:12px;color:var(--muted)}
+.ms-k .ms-trk{margin-top:8px}
+.ms-l{color:var(--muted);font-size:13px}
+.ms-trk{position:relative;height:14px;background:var(--hatch);border-radius:3px;overflow:hidden}
+.ms-trk i{position:absolute;top:0;bottom:0;left:0;background:var(--part);border-radius:3px}
+.ms-trk i.h{background:var(--done)}.ms-trk i.f{background:var(--ok)}
+.ms-trk .ms-mk{position:absolute;left:50%;top:-2px;bottom:-2px;border-left:2px dashed var(--ink);opacity:.7}
+.ms-grp{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.ms-gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.ms-gh h2{margin:0;font-size:18px}
+.ms-cell{border-top:2px solid var(--line);padding:10px 0 4px}
+.ms-cell h3{margin:0 0 2px;font:700 15px var(--mono)}
+.ms-rw{display:grid;grid-template-columns:minmax(170px,250px) minmax(140px,1fr) 64px 230px;gap:12px;align-items:center;padding:6px 0}
+.ms-rw .n{font-weight:600}.ms-rw .p{font:700 14px var(--mono);text-align:right}
+.ms-rw .sub{display:block;font:12px var(--mono);color:var(--muted);font-weight:400}
+.ms-st{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+@media(max-width:700px){.ms-rw{grid-template-columns:minmax(0,1fr) 56px}.ms-rw .ms-trk{grid-column:1/-1;grid-row:2}.ms-rw .ms-st{grid-column:1/-1}}
+.ms-fl{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;align-self:flex-start}
+.ms-fl.ns{background:var(--hatch);color:var(--muted)}.ms-fl.ip{background:var(--part-soft);color:var(--warn-ink)}.ms-fl.h{background:var(--done-soft);color:var(--done)}.ms-fl.f{background:var(--ok-soft);color:var(--ok)}
 /* Hours vs budget */
 .hv-lede{font-size:19px;line-height:1.4;margin:0;max-width:62ch}
 .hv-lede b{font-family:var(--mono)}
@@ -260,6 +282,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
   <div class="tabs" role="tablist" aria-label="Board views">
     <button class="tab" type="button" role="tab" id="tab-btn-board" aria-controls="tab-board" aria-selected="true" data-tab="board">Board</button>
     <button class="tab" type="button" role="tab" id="tab-btn-hours" aria-controls="tab-hours" aria-selected="false" data-tab="hours">Hours vs budget</button>
+    <button class="tab" type="button" role="tab" id="tab-btn-ms" aria-controls="tab-ms" aria-selected="false" data-tab="ms">Milestones</button>
   </div>
 
   <div class="tabpane" id="tab-board" role="tabpanel" aria-labelledby="tab-btn-board">
@@ -351,6 +374,19 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
 
       <p class="msg" id="hv-method"></p>
     </div>
+  </div>
+
+  <div class="tabpane" id="tab-ms" role="tabpanel" aria-labelledby="tab-btn-ms" hidden>
+    <p class="msg" id="ms-msg" role="status" hidden></p>
+    <section class="ms-hero" aria-label="Progress by part">
+      <div class="ms-kp" id="ms-tot"></div>
+      <div class="ms-kp" id="ms-kp"></div>
+    </section>
+    <section class="ms-grp" aria-labelledby="ms-h">
+      <div class="ms-gh"><h2 id="ms-h">Phase 2A electrical milestones, by cell</h2><span class="ms-l" id="ms-sync"></span></div>
+      <p class="ms-l" style="margin:0 0 10px;max-width:100ch">The exact milestone list isn't confirmed yet, so this follows the cell structure: each cell's power drops (this board), lift cell and controls (the Cell Board). The dashed line marks the 50% partial invoice. Power drops use this board's step credit; lift cell and controls use the Cell Board's %, where install steps count 90% and the last 10% comes when pieces pass QC.</p>
+      <div id="ms-rows"></div>
+    </section>
   </div>
 </div>
 
@@ -519,7 +555,8 @@ function renderStatus(){
   const n=S.data?S.data.unsynced:0;bn.hidden=!n;
   if(n)bn.innerHTML=n+' saved '+(n===1?'change hasn’t':'changes haven’t')+' reached Smartsheet yet. They’re safe on the board and retry on the next save. <button class="btn" type="button" data-act="resync" style="margin-left:8px"'+(S.busy?' disabled':'')+'>Copy to Smartsheet now</button>';
 }
-function render(){renderStatus();renderKpis();renderGrid();renderSide();renderTally()}
+function render(){renderStatus();renderKpis();renderGrid();renderSide();renderTally();if(MS_ON)renderMs()}
+var MS_ON=false; // set once the Milestones tab code below has loaded
 
 // ---------- server ----------
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -750,14 +787,81 @@ function setTab(t){
   TAB=t;
   document.getElementById('tab-board').hidden=t!=='board';
   document.getElementById('tab-hours').hidden=t!=='hours';
-  document.getElementById('tab-btn-board').setAttribute('aria-selected',String(t==='board'));
-  document.getElementById('tab-btn-hours').setAttribute('aria-selected',String(t==='hours'));
-  document.querySelector('.wdl').hidden=t==='hours';
-  try{history.replaceState(null,'',t==='hours'?'#hours':location.pathname+location.search)}catch(e){}
+  document.getElementById('tab-ms').hidden=t!=='ms';
+  for(const x of ['board','hours','ms'])document.getElementById('tab-btn-'+x).setAttribute('aria-selected',String(t===x));
+  document.querySelector('.wdl').hidden=t!=='board';
+  try{history.replaceState(null,'',t==='hours'?'#hours':t==='ms'?'#milestones':location.pathname+location.search)}catch(e){}
   if(t==='hours'){if(H)renderHours();loadHours()}
+  if(t==='ms'){renderMs();loadMs()}
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==TAB)setTab(b.dataset.tab)});
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const n=TAB==='board'?'hours':'board';setTab(n);document.getElementById('tab-btn-'+n).focus()});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const L=['board','hours','ms'],n=L[(L.indexOf(TAB)+(e.key==='ArrowRight'?1:2))%3];setTab(n);document.getElementById('tab-btn-'+n).focus()});
+
+// ---------- Milestones tab ----------
+// Power drops from this board; Controls and Lift cell from the Cell Board's tables through buckeye-milestones-api
+// (read-only, this board's crew code). Exact SOW milestone list not confirmed yet (Dec 2026), so rows follow the cell structure.
+// No dollar amounts on purpose.
+const MS_URL='https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/buckeye-milestones-api';
+let MSD=null,msLoading=false,msErr='';
+// [cell number, cells on the Cell Board (controls), lift cell's Cell Board cell or null]
+const MS_CELLS=[['220',['AIB 220','MIB 220'],'AIB 220'],['221',['AOB 221'],'AOB 221'],['222',['AOB 222'],'AOB 222'],['223',['AOB 223'],'AOB 223'],['224',['AOB 224'],'AOB 224'],
+  ['225',['XIB 225'],'XIB 225'],['226',['XIB 226'],'XIB 226'],['227',['XIB 227'],'XIB 227'],['228',['AIB 228'],'AIB 228'],['229',['AIB 229','MIB 229'],'AIB 229'],
+  ['230',['AOB 230'],'AOB 230'],['231',['AOB 231'],'AOB 231'],['232',['AOB 232'],'AOB 232'],['233',['AOB 233'],'AOB 233']];
+MS_ON=true;
+function msDrops(l){let d=0,s=0;const T=types(l);for(const k in T){d+=Math.min(T[k].done,T[k].scope);s+=T[k].scope}return{d,s,p:s?d/s*100:null}}
+const msP=v=>v==null?null:v>=100-1e-9?100:Math.min(v,99.9);
+const msCls=p=>p==null?'':p>=100?'f':p>=50?'h':'';
+const msFlag=p=>p==null?'<span class="ms-fl ns">Waiting on data</span>':p>=100?'<span class="ms-fl f">100% done</span>':p>=50?'<span class="ms-fl h">Past 50%</span>':p>0?'<span class="ms-fl ip">In progress</span>':'<span class="ms-fl ns">Not started</span>';
+const msBar=p=>'<div class="ms-trk"><i class="'+msCls(p)+'" style="width:'+(p||0)+'%"></i><span class="ms-mk" title="50%"></span></div>';
+function msRow(name,sub,p,togo){
+  return '<div class="ms-rw"><span class="n">'+esc(name)+(sub?'<span class="sub">'+esc(sub)+'</span>':'')+'</span>'+msBar(p)+'<span class="p">'+(p==null?'—':p.toFixed(1)+'%')+'</span><div class="ms-st">'+msFlag(p)+(p!=null&&p<50&&togo?'<span>'+esc(togo)+'</span>':'')+'</div></div>'}
+const msPiecesSub=x=>x?x.installed+'/'+x.pieces+' pieces installed · '+x.passed+' QC pass':'';
+async function loadMs(){
+  if(!CODE){showGate();return}
+  if(msLoading)return;msLoading=true;
+  try{
+    const res=await fetch(MS_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.key},body:JSON.stringify({code:CODE})});
+    let body=null;try{body=await res.json()}catch(e){}
+    if(res.status===401){CODE='';store.del(CODE_KEY);showGate('That crew code isn’t right. Ask your site lead for it.');msLoading=false;return}
+    if(!res.ok||!body||body.error)throw new Error(body&&body.message||'The milestones server didn’t answer.');
+    MSD=body;msErr='';
+  }catch(e){msErr=(e&&e.message)||'Couldn’t reach the milestones server.'}
+  msLoading=false;renderMs();
+}
+function renderMs(){
+  if(TAB!=='ms')return;
+  const msg=document.getElementById('ms-msg');
+  msg.hidden=!(msErr||(!MSD&&msLoading));
+  msg.textContent=msErr?'Lift cell and controls didn’t load: '+msErr+' Power drops below are still current.':(!MSD&&msLoading?'Loading lift cell and controls from the Cell Board…':'');
+  if(!S.data){document.getElementById('ms-rows').innerHTML='';return}
+  const C=MSD?MSD.cells:null;
+  const part=(cell,k)=>C&&C[cell]?C[cell][k]:null;
+  // totals: drops by drop count; lift cell and controls by piece count
+  const T={drops:{d:0,s:0,h:0,n:0},lift:{w:0,v:0,h:0,n:0},ctrl:{w:0,v:0,h:0,n:0}};
+  const addPc=(t,x)=>{if(!x||x.pct==null)return;t.w+=x.pieces;t.v+=x.pct*x.pieces;t.n++;if(x.pct>=50)t.h++};
+  let rows='';
+  for(const [num,ctrlCells,liftCell] of MS_CELLS){
+    const dr=msDrops(num),dp=msP(dr.p);
+    T.drops.d+=dr.d;T.drops.s+=dr.s;T.drops.n++;if(dp!=null&&dp>=50)T.drops.h++;
+    let h='<div class="ms-cell"><h3>Cell '+num+' · '+esc(ctrlCells.map(c=>c.replace(' ','')).join(' + '))+'</h3>';
+    h+=msRow('Power drops',fmt(Math.round(dr.d*10)/10)+' of '+dr.s+' drops'+(ctrlCells.length>1?' (both cells)':''),dp,fmt(Math.ceil((dr.s*.5-dr.d)*10)/10)+' drops’ worth of work to 50%');
+    const lf=part(liftCell,'lift');addPc(T.lift,lf);
+    h+=msRow('LC'+num+' · Lift cell',msPiecesSub(lf),lf?msP(lf.pct):null,lf?(Math.round((50-lf.pct)*10)/10)+' points to 50%':'');
+    for(const c of ctrlCells){const x=part(c,'ctrl');addPc(T.ctrl,x);
+      h+=msRow(c.replace(' ','')+' · Controls',msPiecesSub(x),x?msP(x.pct):null,x?(Math.round((50-x.pct)*10)/10)+' points to 50%':'')}
+    rows+=h+'</div>';
+  }
+  for(const l of ['BL202','RA']){const dr=msDrops(l);if(!dr.s)continue;const dp=msP(dr.p);T.drops.d+=dr.d;T.drops.s+=dr.s;T.drops.n++;if(dp>=50)T.drops.h++;
+    rows+='<div class="ms-cell"><h3>'+esc(locName(l))+'</h3>'+msRow('Power drops',fmt(Math.round(dr.d*10)/10)+' of '+dr.s+' drops',dp,fmt(Math.ceil((dr.s*.5-dr.d)*10)/10)+' drops’ worth of work to 50%')+'</div>'}
+  document.getElementById('ms-rows').innerHTML=rows;
+  const tile=(l,p,s)=>'<div class="ms-k"><div class="l">'+l+'</div><div class="v">'+(p==null?'—':p.toFixed(1)+'%')+'</div>'+msBar(p)+'<div class="s" style="margin-top:6px">'+s+'</div></div>';
+  const dP=T.drops.s?msP(T.drops.d/T.drops.s*100):null,lP=T.lift.w?msP(T.lift.v/T.lift.w):null,cP=T.ctrl.w?msP(T.ctrl.v/T.ctrl.w):null;
+  document.getElementById('ms-tot').innerHTML=tile('Power drops (this board)',dP,fmt(Math.round(T.drops.d*10)/10)+' of '+T.drops.s+' drops’ worth of credit')+
+    tile('Lift cells (Cell Board)',MSD?lP:null,MSD?'all 14 lift cells, weighted by piece count':'loading…')+tile('Controls (Cell Board)',MSD?cP:null,MSD?'all 16 cells, weighted by piece count':'loading…');
+  document.getElementById('ms-kp').innerHTML=[['Power drop areas past 50%',T.drops.h+' / '+T.drops.n],['Lift cells past 50%',MSD?T.lift.h+' / '+T.lift.n:'—'],['Controls cells past 50%',MSD?T.ctrl.h+' / '+T.ctrl.n:'—']]
+    .map(k=>'<div class="ms-k"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div></div>').join('');
+  document.getElementById('ms-sync').textContent=MSD&&MSD.cellBoardSync?'Cell Board last read Buckeye 2.0 at '+new Date(MSD.cellBoardSync).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+}
 
 function loadChartLib(){
   if(window.Chart)return Promise.resolve();
@@ -922,6 +1026,7 @@ function drawBurn(labels,E,Sp,P,Ck){
 render();
 load();
 if(location.hash==='#hours')setTab('hours');
+else if(location.hash==='#milestones')setTab('ms');
 })();
 </script>
 </body>
