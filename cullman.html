@@ -108,6 +108,10 @@ h1{margin:0;font-size:30px;font-weight:700;text-wrap:balance}
 .bar{height:4px;background:var(--hatch);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--part)}
 .tg{display:flex;gap:4px;align-items:flex-start}
+.sp{display:flex;justify-content:space-between;gap:4px;font:600 10.5px var(--mono);color:var(--ink);border-top:1px dashed var(--line);padding-top:4px}
+.sp span+span{font-weight:400;color:var(--muted)}
+.sp.first{border-top:0;padding-top:0}
+.lab.part{text-transform:none;letter-spacing:0;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;border-top:2px solid var(--line);padding-top:8px;margin-top:4px;color:var(--ink)}
 .tg .c{font:600 10px var(--mono);color:var(--muted);min-width:24px;padding-top:1px}
 .sqs{display:flex;flex-wrap:wrap;gap:2px}
 .sq{width:11px;height:11px;border-radius:2px;border:1.5px solid var(--sq-off-border);background:var(--panel);display:inline-block}
@@ -195,6 +199,33 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .tab{font:600 14px var(--sans);height:42px;padding:0 18px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;margin-right:4px}
 .tab[aria-selected="true"]{background:var(--grid);border-color:var(--grid);color:var(--bg)}
 .tabpane{display:flex;flex-direction:column;gap:18px}
+/* Milestones tab */
+.ms-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+@media(max-width:820px){.ms-hero{grid-template-columns:minmax(0,1fr)}}
+.ms-big{font:700 52px/1 var(--mono);font-variant-numeric:tabular-nums}
+.ms-l{color:var(--muted);font-size:13px}
+.ms-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ms-k{border:1px solid var(--line);border-radius:6px;padding:10px 12px}.ms-k .l{font-size:12.5px;color:var(--muted)}.ms-k .v{font:700 22px var(--mono)}.ms-k .s{font-size:12px;color:var(--muted)}
+.ms-trk{position:relative;height:14px;background:var(--hatch);border-radius:3px;overflow:hidden}
+.ms-trk i{position:absolute;inset:0 auto 0 0;background:var(--part);border-radius:3px}
+.ms-trk i.h{background:var(--done)}.ms-trk i.f{background:var(--ok)}
+.ms-trk .ms-mk{position:absolute;left:50%;top:-2px;bottom:-2px;border-left:2px dashed var(--ink);opacity:.7}
+.ms-trk.tall{height:22px;margin-top:12px}.ms-trk.mini{width:120px;height:10px}
+.ms-grp{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.ms-gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.ms-gh h2{margin:0;font-size:18px}
+.ms-rw{display:grid;grid-template-columns:110px 72px minmax(140px,1fr) 64px 220px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ms-rw .n{font-weight:600;font-family:var(--mono)}.ms-rw .c{color:var(--muted);font:13px var(--mono)}.ms-rw .p{font:700 14px var(--mono);text-align:right}
+.ms-rw.hd{border-top:0;padding:0;font-size:12px;color:var(--muted)}
+.ms-st{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+@media(max-width:700px){.ms-rw{grid-template-columns:90px minmax(0,1fr) 56px}.ms-rw .c,.ms-rw.hd{display:none}.ms-rw .ms-st{grid-column:1/-1}}
+.ms-fl{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;align-self:flex-start}
+.ms-fl.ns{background:var(--hatch);color:var(--muted)}.ms-fl.ip{background:var(--part-soft);color:var(--warn-ink)}.ms-fl.h{background:var(--done-soft);color:var(--done)}.ms-fl.f{background:var(--ok-soft);color:var(--ok)}
+.ms-t{width:100%;min-width:760px;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ms-t th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+.ms-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}.ms-t .n{font-family:var(--mono);text-align:right}
+.ms-pt{display:inline-block;font:600 12px var(--mono);padding:2px 7px;border-radius:4px;background:var(--done-soft);color:var(--done);margin:1px 4px 1px 0;white-space:nowrap}
+.ms-pt.wait{background:var(--hatch);color:var(--muted);font-family:var(--sans);font-weight:500}
 /* Hours vs budget */
 .hv-lede{font-size:19px;line-height:1.4;margin:0;max-width:62ch}
 .hv-lede b{font-family:var(--mono)}
@@ -263,6 +294,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
   <div class="tabs" role="tablist" aria-label="Board views">
     <button class="tab" type="button" role="tab" id="tab-btn-board" aria-controls="tab-board" aria-selected="true" data-tab="board">Board</button>
     <button class="tab" type="button" role="tab" id="tab-btn-hours" aria-controls="tab-hours" aria-selected="false" data-tab="hours">Hours vs budget</button>
+    <button class="tab" type="button" role="tab" id="tab-btn-ms" aria-controls="tab-ms" aria-selected="false" data-tab="ms">Milestones</button>
   </div>
 
   <div class="tabpane" id="tab-board" role="tabpanel" aria-labelledby="tab-btn-board">
@@ -355,6 +387,27 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
       <p class="msg" id="hv-method"></p>
     </div>
   </div>
+
+  <div class="tabpane" id="tab-ms" role="tabpanel" aria-labelledby="tab-btn-ms" hidden>
+    <section class="ms-hero" aria-label="Total power drop progress">
+      <div>
+        <div class="ms-l">All power drops (main electrical crew)</div>
+        <div class="ms-big" id="ms-tot-p">–</div>
+        <div class="ms-trk tall"><i id="ms-tot-bar"></i><span class="ms-mk" title="50%"></span></div>
+        <div class="ms-l" id="ms-tot-s" style="margin-top:6px"></div>
+      </div>
+      <div class="ms-kp" id="ms-kp"></div>
+    </section>
+    <section class="ms-grp" aria-labelledby="ms-g-lc"><div class="ms-gh"><h2 id="ms-g-lc">Lift cells (LC) · drops A2, B1, C, D</h2><span class="ms-l" id="ms-s-lc"></span></div><div id="ms-r-lc"></div></section>
+    <section class="ms-grp" aria-labelledby="ms-g-ac"><div class="ms-gh"><h2 id="ms-g-ac">Adapter cells · all other cell drops</h2><span class="ms-l" id="ms-s-ac"></span></div><div id="ms-r-ac"></div></section>
+    <section class="ms-grp" aria-labelledby="ms-g-ai"><div class="ms-gh"><h2 id="ms-g-ai">Aisles (by grid bay)</h2><span class="ms-l" id="ms-s-ai"></span></div><div id="ms-r-ai"></div></section>
+    <section class="ms-grp" aria-labelledby="ms-g-idf"><div class="ms-gh"><h2 id="ms-g-idf">IDF power drops</h2><span class="ms-l" id="ms-s-idf"></span></div><div id="ms-r-idf"></div><p class="ms-l" style="margin:6px 0 0">Power only. IDF data wiring is tracked separately later and isn't counted here.</p></section>
+    <section class="ms-grp" aria-labelledby="ms-g-bill">
+      <div class="ms-gh"><h2 id="ms-g-bill">Billing milestones (SOW payment schedule)</h2></div>
+      <p class="ms-l" style="margin:0 0 8px;max-width:95ch">Amounts are hidden. LC milestones take the cell's A2, B1, C and D drops; the AIB/AOB/XIB/MIB milestones take the rest of that cell's drops. Only power drops are connected for now, so each % is drops alone until the controls tracker connects. Contract finish dates are from the SOW schedule.</p>
+      <div class="tw"><table class="ms-t"><thead><tr><th>Milestone</th><th>Contract finish</th><th>Parts</th><th>Progress</th><th class="n">%</th><th>Status</th></tr></thead><tbody id="ms-b"></tbody></table></div>
+    </section>
+  </div>
 </div>
 
 <div class="prep-ov" id="prep-ov" hidden role="dialog" aria-modal="true" aria-labelledby="prep-t">
@@ -399,6 +452,9 @@ const CONFIG={
 const STEPS=['Conduit / pipe','Wire pulled','Terminated'],STEP_PCT=[65,30,5];
 const DESC={"A2": "Product 5 mastless lift drive/ctrl", "B1": "Product lift ctrl (UPS)", "C": "DVR monitor", "D": "Bot charging system", "FL5": "FLIB UPS connection", "FL6": "FLIB standard power", "FL7": "XIB PDP cabinet", "H": "Maint. areas, laptops, accessories", "K1": "Safety aisle access (UPS)", "L": "Safety aisle gate", "L1": "Safety driveway gate (UPS)", "M": "Network IDF switch (UPS)", "N": "Network IDF air cond", "P": "Adapter cell network/PLC (UPS)", "R1": "Inbound MAN (MCP001)", "S2": "Inbound cell singulator (PDP001)", "T2": "Inbound cell (PDP002)", "V": "Inbound cell standard power", "W1": "Outbound cell lower level (PDP001)", "XX": "Aisle/driveway lighting", "Y2": "Outbound empty pallet conveyor", "Z": "Outbound standard power"};
 const ORDER=Object.keys(DESC);
+// LC / adapter cell split (Dec 2026): on each AOB/AIB/XIB cell, drops A2, B1, C, D are the lift cell (LCnnn billing milestone); the rest are the adapter cell (AOBnnn etc.).
+const LC_TYPES=['A2','B1','C','D'];
+const isSplit=l=>/^\d{3}$/.test(l);
 const INFO={"334": ["AOB", ""], "333": ["AOB", ""], "332": ["AIB", ""], "331": ["AIB", ""], "330": ["AOB", ""], "329": ["AOB", ""], "328": ["XIB", ""], "327": ["XIB", ""], "326": ["AOB", ""], "325": ["AOB", ""], "MIB324": ["MIB (manual inbound)", ""], "324": ["AIB", ""], "323": ["AIB", ""], "8-9": ["Aisle bay", "gates \u00b7 front strip"], "9-10": ["Aisle bay", "gates \u00b7 front strip"], "10-11": ["Aisle bay", "gates \u00b7 front strip"], "11-12": ["Aisle bay", "gates \u00b7 front strip"], "12-13": ["Aisle bay", "gates \u00b7 front strip"], "13-14": ["Aisle bay", "gates \u00b7 front strip"], "14-15": ["Aisle bay", "gates \u00b7 front strip"], "15-16": ["Aisle bay", "gates \u00b7 front strip"], "16-17": ["Aisle bay", "gates \u00b7 front strip"], "17-18": ["Aisle bay", "gates \u00b7 front strip"], "18-19": ["Aisle bay", "gates \u00b7 front strip"], "IDF301": ["IDF", ""], "IDF302": ["IDF", ""], "IDF303": ["IDF", ""], "IDF304": ["IDF", ""], "IDF305": ["IDF", ""], "IDF306": ["IDF", ""]};
 const LOCS=Object.keys(INFO);
 const LNAME={"334": "AOB334", "333": "AOB333", "332": "AIB332", "331": "AIB331", "330": "AOB330", "329": "AOB329", "328": "XIB328", "327": "XIB327", "326": "AOB326", "325": "AOB325", "MIB324": "MIB324", "324": "AIB324", "323": "AIB323", "8-9": "Aisles 8-9", "9-10": "Aisles 9-10", "10-11": "Aisles 10-11", "11-12": "Aisles 11-12", "12-13": "Aisles 12-13", "13-14": "Aisles 13-14", "14-15": "Aisles 14-15", "15-16": "Aisles 15-16", "16-17": "Aisles 16-17", "17-18": "Aisles 17-18", "18-19": "Aisles 18-19", "IDF301": "IDF301", "IDF302": "IDF302", "IDF303": "IDF303", "IDF304": "IDF304", "IDF305": "IDF305", "IDF306": "IDF306"};
@@ -430,11 +486,16 @@ function fracWord(qs){const v=qs/4;return v+(v===1?' drop':' drops')}
 // ---------- rendering ----------
 // terminated (green) first, then wire pulled (yellow), then conduit / pipe (orange)
 function squares(ds,scope){let h='';for(let i=0;i<scope;i++){const d=(ds&&ds[i])||[0,0,0];h+='<i class="sq'+dropCls(d)+'"'+dropStyle(d)+'></i>'}return h}
-function typeRows(l){const T=types(l);return ORDER.filter(k=>T[k]).map(k=>{const c=T[k];
+function partTot(l,lc){let d=0,s=0;const T=types(l);for(const k in T){if(LC_TYPES.includes(k)!==lc)continue;d+=Math.min(T[k].done,T[k].scope);s+=T[k].scope}return{d,s}}
+const partName=(l,lc)=>lc?'LC'+l:locName(l);
+function typeRows(l){if(!isSplit(l))return typeRowsOf(l,ORDER);
+  return [true,false].map(lc=>{const t=partTot(l,lc);if(!t.s)return '';
+    return '<div class="sp'+(lc?' first':'')+'"><span>'+esc(partName(l,lc))+'</span><span>'+fmt(t.d)+'/'+t.s+'</span></div>'+typeRowsOf(l,ORDER.filter(k=>LC_TYPES.includes(k)===lc))}).join('')}
+function typeRowsOf(l,order){const T=types(l);return order.filter(k=>T[k]).map(k=>{const c=T[k];
   return '<div class="tg" title="'+esc(k+' '+DESC[k]+': '+fmt(c.done)+' of '+c.scope)+'"><span class="c">'+k+'</span><span class="sqs" role="img" aria-label="'+esc(k+': '+c.scope+' drops, '+c.s[2]+' terminated, '+(c.s[1]-c.s[2])+' wire pulled, '+(c.s[0]-c.s[1])+' pipe complete')+'">'+squares(c.drops,c.scope)+'</span></div>'}).join('')}
 function card(l,extraStyle){const t=tot(l),p=t.s?t.d/t.s:0;
   return '<button type="button" class="cell'+(l===S.sel?' sel':'')+(t.s&&p>=1?' full':'')+'" data-loc="'+l+'"'+(extraStyle?' style="'+extraStyle+'"':'')+'>'+
-   '<div class="nm"><span>'+esc(locName(l))+'</span><span>'+fmt(t.d)+'/'+t.s+'</span></div>'+
+   '<div class="nm"><span>'+esc(isSplit(l)?'Cell '+l:locName(l))+'</span><span>'+fmt(t.d)+'/'+t.s+'</span></div>'+
    '<div class="ty"><span>'+esc(INFO[l][0])+'</span><span>'+esc(INFO[l][1])+'</span></div>'+
    '<div class="pc"><div class="bar"><i style="width:'+(p*100)+'%"></i></div><b>'+(t.s?(Math.round(p*1000)/10)+'%':'–')+'</b></div>'+typeRows(l)+'</button>'}
 // WEST_REVERSED: flip the west view so it reads 8→11 left to right (if the print's 11→8 numbering turns out backwards).
@@ -499,11 +560,13 @@ function dropPanel(t,l,c){
 function renderSide(){
   const l=S.sel,t=tot(l),el=document.getElementById('side');
   const oldSb=el.querySelector('.sb'),keep=(oldSb&&sideLoc===l)?oldSb.scrollTop:0;sideLoc=l;
-  let h='<div class="sh"><span class="t">'+esc(locName(l))+'</span><span class="m">'+esc(INFO[l][0])+(INFO[l][1]?' · panel '+esc(INFO[l][1]):'')+(S.data?' · '+fmt(t.d)+' of '+t.s+' drops · '+r1(t.mh)+' MH to date':'')+'</span></div><div class="sb">';
+  let h='<div class="sh"><span class="t">'+esc(isSplit(l)?'LC'+l+' + '+locName(l):locName(l))+'</span><span class="m">'+esc(INFO[l][0])+(INFO[l][1]?' · panel '+esc(INFO[l][1]):'')+(S.data?' · '+fmt(t.d)+' of '+t.s+' drops · '+r1(t.mh)+' MH to date':'')+'</span></div><div class="sb">';
   if(!S.data){h+='<div class="msg">'+(S.err?esc(S.err):'Loading…')+'</div></div>';el.innerHTML=h;return}
   const T=types(l);
   h+='<span class="lab">Drops on this cell · '+esc(dayWord())+'</span>';
   ORDER.filter(k=>T[k]).forEach(k=>{const c=T[k],open=S.open===k;
+    if(isSplit(l)&&(k===ORDER.find(x=>T[x]&&LC_TYPES.includes(x))||k===ORDER.find(x=>T[x]&&!LC_TYPES.includes(x)))){const lc=LC_TYPES.includes(k),pt=partTot(l,lc);
+      h+='<span class="lab part"><span>'+esc(partName(l,lc))+(lc?' · lift cell (A2, B1, C, D)':' · adapter cell')+'</span><span>'+fmt(pt.d)+'/'+pt.s+'</span></span>';}
     const dd=c.d||[0,0,0],dq=c.dq||0;
     const steps=dropPanel(k,l,c);
     const moved=[dq?(dq>0?'+':'−')+fracWord(Math.abs(dq))+' pipe':''].concat([1,2].map(i=>dd[i]?(dd[i]>0?'+':'')+dd[i]+' '+STEPS[i].toLowerCase():'')).filter(Boolean).join(', ');
@@ -538,7 +601,8 @@ function renderStatus(){
   const n=S.data?S.data.unsynced:0;bn.hidden=!n;
   if(n)bn.innerHTML=n+' saved '+(n===1?'change hasn’t':'changes haven’t')+' reached Smartsheet yet. They’re safe on the board and retry on the next save. <button class="btn" type="button" data-act="resync" style="margin-left:8px"'+(S.busy?' disabled':'')+'>Copy to Smartsheet now</button>';
 }
-function render(){renderStatus();renderKpis();renderGrid();renderSide();renderTally()}
+function render(){renderStatus();renderKpis();renderGrid();renderSide();renderTally();if(MS_ON)renderMs()}
+var MS_ON=false; // set once the Milestones tab code below has loaded
 
 // ---------- server ----------
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -769,14 +833,59 @@ function setTab(t){
   TAB=t;
   document.getElementById('tab-board').hidden=t!=='board';
   document.getElementById('tab-hours').hidden=t!=='hours';
-  document.getElementById('tab-btn-board').setAttribute('aria-selected',String(t==='board'));
-  document.getElementById('tab-btn-hours').setAttribute('aria-selected',String(t==='hours'));
-  document.querySelector('.wdl').hidden=t==='hours';
-  try{history.replaceState(null,'',t==='hours'?'#hours':location.pathname+location.search)}catch(e){}
+  document.getElementById('tab-ms').hidden=t!=='ms';
+  for(const x of ['board','hours','ms'])document.getElementById('tab-btn-'+x).setAttribute('aria-selected',String(t===x));
+  document.querySelector('.wdl').hidden=t!=='board';
+  try{history.replaceState(null,'',t==='hours'?'#hours':t==='ms'?'#milestones':location.pathname+location.search)}catch(e){}
   if(t==='hours'){if(H)renderHours();loadHours()}
+  if(t==='ms')renderMs();
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==TAB)setTab(b.dataset.tab)});
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const n=TAB==='board'?'hours':'board';setTab(n);document.getElementById('tab-btn-'+n).focus()});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const L=['board','hours','ms'],n=L[(L.indexOf(TAB)+(e.key==='ArrowRight'?1:2))%3];setTab(n);document.getElementById('tab-btn-'+n).focus()});
+
+// ---------- Milestones tab ----------
+// Fed only by this board's power drops (step credit, same as the board). LC milestones = A2, B1, C, D drops on the cell; AIB/AOB/XIB/MIB milestones = the cell's other drops.
+// Controls (second tracker) connects later. IDF data wiring is a separate tracker and isn't weighted. SOW payment amounts are deliberately left off.
+const MS_LC_FIN={'331':'02/01/27','330':'02/03/27','329':'02/10/27','328':'02/15/27','327':'02/15/27','326':'02/24/27','325':'02/24/27','324':'03/01/27','323':'03/08/27','332':'03/15/27','333':'03/24/27','334':'03/24/27'};
+const MS_CELL_FIN={'331':'03/08/27','330':'03/12/27','329':'03/12/27','328':'04/09/27','327':'04/16/27','326':'04/02/27','325':'03/26/27','324':'04/26/27','MIB324':'03/29/27','323':'05/03/27','332':'05/18/27','333':'05/05/27','334':'05/12/27'};
+const MS_CELLS=['331','330','329','328','327','326','325','MIB324','324','323','332','333','334'];
+const MS_AISLES=['8-9','9-10','10-11','11-12','12-13','13-14','14-15','15-16','16-17','17-18','18-19'];
+const MS_IDF=['IDF301','IDF302','IDF303','IDF304','IDF305','IDF306'];
+function msPart(l,f){let d=0,s=0;const T=types(l);for(const k in T){if(!f(k))continue;d+=Math.min(T[k].done,T[k].scope);s+=T[k].scope}return{d,s,p:s?d/s*100:0}}
+const msAll=()=>true,msLc=k=>LC_TYPES.includes(k),msAc=k=>!LC_TYPES.includes(k);
+const msFlag=p=>p>=99.95?'<span class="ms-fl f">100% done</span>':p>=50?'<span class="ms-fl h">Past 50%</span>':p>0?'<span class="ms-fl ip">In progress</span>':'<span class="ms-fl ns">Not started</span>';
+const msCls=p=>p>=99.95?'f':p>=50?'h':'';
+const msBar=(p,c)=>'<div class="ms-trk'+(c?' '+c:'')+'"><i class="'+msCls(p)+'" style="width:'+Math.min(p,100)+'%"></i><span class="ms-mk" title="50%"></span></div>';
+function msRow(name,t){
+  const togo=t.p<50?'<span>'+fmt(Math.ceil((t.s*.5-t.d)*10)/10)+' drops\' worth of work to 50%</span>':'';
+  return '<div class="ms-rw"><span class="n">'+esc(name)+'</span><span class="c">'+t.s+' drops</span>'+msBar(t.p)+'<span class="p">'+t.p.toFixed(1)+'%</span><div class="ms-st">'+msFlag(t.p)+togo+'</div></div>'}
+MS_ON=true;
+const MS_HD='<div class="ms-rw hd"><span>Location</span><span>Scope</span><span>Power drops · dashed line = 50%</span><span style="text-align:right">%</span><span>Status</span></div>';
+function msGroup(key,list,word){
+  let s=0,d=0,h=0,f=0;const rows=list.map(([name,t])=>{s+=t.s;d+=t.d;if(t.p>=50)h++;if(t.p>=99.95)f++;return msRow(name,t)}).join('');
+  document.getElementById('ms-r-'+key).innerHTML=MS_HD+rows;
+  document.getElementById('ms-s-'+key).textContent=(s?(d/s*100).toFixed(1):'0.0')+'% of '+s+' drops · '+h+' of '+list.length+' '+word+' past 50%';
+  return {s,d,h,f,n:list.length}}
+function renderMs(){
+  if(TAB!=='ms')return;
+  if(!S.data){document.getElementById('ms-tot-p').textContent='–';document.getElementById('ms-tot-s').textContent=S.err?S.err:'Loading…';return}
+  const lcs=MS_CELLS.filter(isSplit).map(l=>['LC'+l,msPart(l,msLc)]);
+  const acs=MS_CELLS.map(l=>[locName(l),msPart(l,isSplit(l)?msAc:msAll)]);
+  const L=msGroup('lc',lcs,'lift cells'),A=msGroup('ac',acs,'cells'),I2=msGroup('ai',MS_AISLES.map(l=>['Bay '+l,msPart(l,msAll)]),'bays'),D=msGroup('idf',MS_IDF.map(l=>[l,msPart(l,msAll)]),'IDFs');
+  const S2=L.s+A.s+I2.s+D.s,E=L.d+A.d+I2.d+D.d,P=S2?E/S2*100:0;
+  document.getElementById('ms-tot-p').textContent=P.toFixed(1)+'%';
+  const tb=document.getElementById('ms-tot-bar');tb.style.width=P+'%';tb.className=msCls(P);
+  document.getElementById('ms-tot-s').textContent=fmt(Math.round(E*10)/10)+' of '+S2+' drops\' worth of credit · '+(P>=50?'past the 50% line':fmt(Math.ceil((S2*.5-E)*10)/10)+' drops\' worth of work to 50%');
+  document.getElementById('ms-kp').innerHTML=[['Lift cells past 50%',L],['Adapter cells past 50%',A],['Aisle bays past 50%',I2],['IDFs past 50%',D]]
+    .map(([l,g])=>'<div class="ms-k"><div class="l">'+l+'</div><div class="v">'+g.h+' / '+g.n+'</div><div class="s">'+g.f+' at 100%</div></div>').join('');
+  const wait='<span class="ms-pt wait">Controls: not connected</span>';
+  const bill=(name,fin,parts,p)=>'<tr><td><b>'+esc(name)+'</b></td><td class="n">'+fin+'</td><td>'+parts+'</td><td>'+(p==null?'':msBar(p,'mini'))+'</td><td class="n">'+(p==null?'—':p.toFixed(1)+'%')+'</td><td>'+(p==null?'<span class="ms-fl ns">Not tracked here</span>':msFlag(p))+'</td></tr>';
+  let rows=bill('Mobilization','—','<span class="ms-pt wait">Not tracked on the board</span>',null);
+  for(const [n,t] of lcs)rows+=bill(n+': Electrical Install',MS_LC_FIN[n.slice(2)],'<span class="ms-pt">LC drops '+Math.round(t.p)+'%</span>'+wait,t.p);
+  MS_CELLS.forEach((l,i)=>{const t=acs[i][1];rows+=bill(acs[i][0]+': Electrical Install',MS_CELL_FIN[l],'<span class="ms-pt">Cell drops '+Math.round(t.p)+'%</span>'+wait,t.p)});
+  rows+=bill('Final Acceptance','—','<span class="ms-pt wait">Not tracked on the board</span>',null);
+  document.getElementById('ms-b').innerHTML=rows;
+}
 
 function loadChartLib(){
   if(window.Chart)return Promise.resolve();
@@ -941,6 +1050,7 @@ function drawBurn(labels,E,Sp,P,Ck){
 render();
 load();
 if(location.hash==='#hours')setTab('hours');
+else if(location.hash==='#milestones')setTab('ms');
 })();
 </script>
 </body>
