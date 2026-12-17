@@ -121,9 +121,22 @@ function money(v){if(v==null||v===''||isNaN(Number(v)))return '–';v=Number(v);
   return s+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?Math.round(a/1e3).toLocaleString()+'k':Math.round(a).toLocaleString());}
 function frac(v){if(v==null||v===''||isNaN(Number(v)))return null;v=Number(v);return Math.abs(v)<=1.5?v*100:v;}
 function pctTxt(v){var x=frac(v);return x==null?'–':f1(x)+'%';}
+function wdAfter(last,today){var n=0;for(var d=dAdd(last,1);d<today;d=dAdd(d,1)){var w=new Date(d+'T12:00:00Z').getUTCDay();if(w>0&&w<6)n++;}return n;}
 function workdaysSince(b){ // workdays (Mon-Fri) since the last day this board gained
   var last=null;for(var i=b.days.length-1;i>0;i--){if(b.days[i].pct-b.days[i-1].pct>0.05){last=b.days[i].day;break;}}
-  if(!last)return null;var n=0;for(var d=dAdd(last,1);d<=b.today;d=dAdd(d,1)){var w=new Date(d+'T12:00:00Z').getUTCDay();if(w>0&&w<6&&d<b.today)n++;}return n;}
+  return last?wdAfter(last,b.today):null;}
+function activity(b){ // what's been logged since the last gain: crew hours, or nothing at all
+  var hasMh=b.days.some(function(x){return x.mh!=null;}),lastG=null,lastE=null,mh=0;
+  for(var i=b.days.length-1;i>=0;i--){var x=b.days[i],g=i>0&&x.pct-b.days[i-1].pct>0.05;
+    if(!lastE&&(g||(x.mh||0)>0))lastE=x.day;
+    if(g){lastG=x.day;break;}
+    if(x.mh>0)mh+=x.mh;}
+  return {hasMh:hasMh,lastE:lastE,quiet:lastE?wdAfter(lastE,b.today):null,mhNoGain:mh};}
+function lookTxt(x){if(x.b.warn)return 'see card';var a=x.act;
+  if(x.idle==null)return a.mhNoGain>0?Math.round(a.mhNoGain)+' MH logged, no progress yet':'no progress logged yet';
+  if(!a.hasMh)return 'no progress in '+x.idle+' workdays';
+  if(a.mhNoGain>0)return Math.round(a.mhNoGain)+' MH logged, no progress in '+x.idle+' workdays'+(a.quiet>=2?' · nothing logged in last '+a.quiet+' workdays':'');
+  return 'nothing logged in '+x.idle+' workdays';}
 function spark(b){var a=b.days.slice(-30);if(a.length<2)return '';var lo=Math.min.apply(null,a.map(function(x){return x.pct;})),hi=Math.max.apply(null,a.map(function(x){return x.pct;})),sp=(hi-lo)||1;
   var pts=a.map(function(x,i){return (4+i*162/(a.length-1)).toFixed(1)+','+(40-(x.pct-lo)/sp*36).toFixed(1);}).join(' ');
   return '<svg width="170" height="44" viewBox="0 0 170 44" role="img" aria-label="Last 30 days"><polyline points="'+pts+'" fill="none" stroke="'+(hi-lo>0.05?'#1F4FC4':'#B4490B')+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';}
@@ -137,7 +150,7 @@ function render(errMsg){
   var P=PN[period]||PN[7];
   var stat=act.map(function(b){var z=b.today,a=dAdd(z,-period),aa=dAdd(z,-2*period);
     var g=gain(b,a,z),pg=gain(b,aa,a),mh=mhBetween(b,a,z),pmh=mhBetween(b,aa,a);
-    return {b:b,pct:b.days.length?b.days[b.days.length-1].pct:0,g:g,pg:pg,mh:mh,per:mh?g/mh*100:null,pper:pmh?pg/pmh*100:null,idle:workdaysSince(b)};});
+    return {b:b,pct:b.days.length?b.days[b.days.length-1].pct:0,g:g,pg:pg,mh:mh,per:mh?g/mh*100:null,pper:pmh?pg/pmh*100:null,idle:workdaysSince(b),act:activity(b)};});
   var avg=stat.length?stat.reduce(function(s,x){return s+x.pct;},0)/stat.length:0;
   var avgG=stat.length?stat.reduce(function(s,x){return s+(x.g||0);},0)/stat.length:0;
   var avgPG=stat.length?stat.reduce(function(s,x){return s+(x.pg||0);},0)/stat.length:0;
@@ -146,7 +159,7 @@ function render(errMsg){
   // billing vs progress, over jobs with contract values
   var unb=0,anyBill=false,billJobs=[];
   stat.forEach(function(x){var r=budgetRow(x.b.ssRow);if(!r)return;var c=contract(r.v);if(!c)return;anyBill=true;unb+=c*x.pct/100-Number(r.v['Billed to date']||0);if(billJobs.indexOf(x.b.name)<0)billJobs.push(x.b.name);});
-  var look=stat.filter(function(x){return (x.idle!=null&&x.idle>=2)||x.b.warn;});
+  var look=stat.filter(function(x){return (x.idle!=null&&x.idle>=2)||(x.idle==null&&x.act.mhNoGain>0)||x.b.warn;});
 
   var s='<div class="wrap"><div class="top"><div><h1>Progress boards overview</h1><div class="sub">'+
     'Live as of '+new Date(D.generatedAt).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+
@@ -160,7 +173,7 @@ function render(errMsg){
     '<div class="card"><div class="lbl">Gained per 100 man-hours</div><div class="big">'+(per==null?'–':f1(per)+' pts')+'</div><div style="font-size:14px"><span class="flat">'+(pper==null?'no hours the period before':'was '+f1(pper)+' the period before')+'</span></div><div class="small">Boards with crew hours logged, last '+P[2]+'</div></div>'+
     '<div class="card"><div class="lbl">Billing vs progress</div><div class="big">'+(anyBill?money(Math.abs(unb)):'–')+'</div><div style="font-size:14px">'+(anyBill?'<span class="'+(unb>0?'down':'up')+'">'+(unb>0?'Work done, not yet billed':'Billed ahead of the work')+'</span>':'<span class="flat">No contract values yet</span>')+'</div><div class="small">'+(anyBill?esc(billJobs.join(', ')):'Enter contract values in the Project Summary')+'</div></div>'+
     '<div class="card'+(look.length?' flag':'')+'"><div class="lbl">Needs a look</div><div class="big" style="color:'+(look.length?'var(--down)':'var(--up)')+'">'+(look.length?look.length+' board'+(look.length>1?'s':''):'All moving')+'</div><div style="font-size:13.5px">'+
-      (look.length?look.map(function(x){return esc(x.b.name)+': '+(x.b.warn?'see card':x.idle==null?'no progress logged yet':'no progress in '+x.idle+' workdays');}).join('<br>'):'Every active board gained in the last 2 workdays')+'</div></div>'+
+      (look.length?look.map(function(x){return esc(x.b.name)+': '+lookTxt(x);}).join('<br>'):'Every active board gained in the last 2 workdays')+'</div></div>'+
     '</div>';
 
   // board cards by column
