@@ -186,6 +186,32 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .tab{font:600 14px var(--sans);height:42px;padding:0 18px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;margin-right:4px}
 .tab[aria-selected="true"]{background:var(--grid);border-color:var(--grid);color:var(--bg)}
 .tabpane{display:flex;flex-direction:column;gap:18px}
+/* Milestones */
+.ms-list{display:flex;flex-direction:column;gap:10px}
+.ms{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) 300px 86px;gap:8px 18px;align-items:center}
+.ms .nm{font-weight:700;font-size:15px}
+.ms .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.ms .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ms .chip{font:600 11.5px var(--mono);padding:2px 7px;border-radius:4px;background:var(--done-soft);color:var(--chip-on-ink);white-space:nowrap}
+.ms .chip.none{background:var(--hatch);color:var(--muted);font-family:var(--sans)}
+.ms .mstrk{position:relative;height:14px;background:var(--hatch);border-radius:7px}
+.ms .mstrk i{display:block;height:14px;border-radius:7px;background:var(--part)}
+.ms .mstrk i.half{background:var(--done)}.ms .mstrk i.full{background:var(--ok)}
+.ms .mstrk .msmk{position:absolute;left:50%;top:-5px;bottom:-5px;border-left:2px dashed var(--grid)}
+.ms .mstrk-l{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);margin-top:4px}
+.ms .pc{font:700 22px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.ms .st{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px}
+.ms .flag{font:600 12px var(--sans);padding:3px 9px;border-radius:12px}
+.ms .flag.ns{background:var(--hatch);color:var(--muted)}.ms .flag.ip{background:var(--part-soft);color:var(--part)}
+.ms .flag.h{background:var(--done-soft);color:var(--chip-on-ink)}.ms .flag.f{background:var(--ok-soft);color:var(--ok)}
+.ms details{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.ms summary{cursor:pointer;min-height:28px;display:inline-flex;align-items:center}
+.ms details table{border-collapse:collapse;margin-top:4px}
+.ms details td,.ms details th{padding:3px 12px 3px 0;text-align:left}
+.ms details td.n{font-family:var(--mono);text-align:right}
+.ms.off{opacity:.75}
+#ms-msg:empty{display:none}
+@media(max-width:760px){.ms{grid-template-columns:minmax(0,1fr) 70px}.ms .msbar{grid-column:1/-1;grid-row:2}}
 /* Hours vs budget */
 .hv-lede{font-size:19px;line-height:1.4;margin:0;max-width:62ch}
 .hv-lede b{font-family:var(--mono)}
@@ -252,6 +278,7 @@ body{margin:0}
   <div class="tabs" role="tablist" aria-label="Board views">
     <button class="tab" type="button" role="tab" id="tab-btn-board" aria-controls="tab-board" aria-selected="true" data-tab="board">Board</button>
     <button class="tab" type="button" role="tab" id="tab-btn-hours" aria-controls="tab-hours" aria-selected="false" data-tab="hours">Hours vs budget</button>
+    <button class="tab" type="button" role="tab" id="tab-btn-ms" aria-controls="tab-ms" aria-selected="false" data-tab="ms">Milestones</button>
   </div>
 
   <div class="tabpane" id="tab-board" role="tabpanel" aria-labelledby="tab-btn-board">
@@ -278,6 +305,13 @@ body{margin:0}
     <span><i class="bay empty" style="display:inline-block;width:18px;height:14px;min-height:0;padding:0;border:0"></i>No drops on the print</span>
     <span>Each square is one drop, numbered along its letter row from line 6 eastward. Done = 65% × how far the pipe is along the run + 30% wire pulled + 5% terminated.</span>
   </div>
+  </div>
+
+  <div class="tabpane" id="tab-ms" role="tabpanel" aria-labelledby="tab-btn-ms" hidden>
+    <p class="msg" id="ms-msg" role="status"></p>
+    <div class="kpis" id="ms-kpis"></div>
+    <div class="ms-list" id="ms-list"></div>
+    <p class="msg">Power-drop billing milestones from the Symbotic SOW. A milestone can be billed at 50% (partial invoice) and at 100%. Each drop earns the board’s Done credit (65% × how far the pipe is along the run + 30% wire pulled + 5% terminated); a milestone’s % is the credit of its drops ÷ how many drops it has. Where a drop type is split between milestones (BP28 by zone, BP25 and P between the two conveyors), its lines move together, so each share takes that drop type’s overall %. Drop numbers are from print 250-04854 Rev E. Milestone mapping: Supabase → Table Editor → el_milestones.</p>
   </div>
 
   <div class="tabpane" id="tab-hours" role="tabpanel" aria-labelledby="tab-btn-hours" hidden>
@@ -555,6 +589,7 @@ document.getElementById('tally').addEventListener('click',e=>{const b=e.target.c
 const CONFIG={
   url:'https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/palestine-electric-api',
   hoursUrl:'https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/electric-hours-api',
+  restUrl:'https://vbfspyruvaoqmhuutphl.supabase.co/rest/v1',
   key:'sb_publishable_X6AsZvhKdglY2PBYvyb-aw_1vnfYbe3' // publishable key: safe to be public
 };
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -578,6 +613,7 @@ function apply(d){
   S.stamp.a=Date.parse(d.fetchedAt)||Date.now();S.err.a=null;
   const wd=document.getElementById('wd');if(wd){wd.max=d.today;wd.value=d.date}
   reconcile(S.sheet);
+  if(typeof TAB!=='undefined'&&TAB==='ms')renderMs();
 }
 const dayWord=()=>(!S.date||S.date===S.today)?'today':new Date(S.date+'T12:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 
@@ -587,7 +623,7 @@ function showGate(msg){gate.hidden=false;gateMsg.textContent=msg||'';gateMsg.hid
 function hideGate(){gate.hidden=true}
 document.getElementById('gate-form').addEventListener('submit',e=>{e.preventDefault();
   const n=document.getElementById('who').value.trim(),v=document.getElementById('code').value.trim();if(!n||!v)return;
-  NAME=n;CODE=v;store.set(NAME_KEY,n);store.set(CODE_KEY,v);gateMsg.hidden=true;load();if(TAB==='hours')loadHours()});
+  NAME=n;CODE=v;store.set(NAME_KEY,n);store.set(CODE_KEY,v);gateMsg.hidden=true;load();if(TAB==='hours')loadHours();if(TAB==='ms')loadMs()});
 document.getElementById('signout').addEventListener('click',()=>{CODE='';store.del(CODE_KEY);S.sheet=null;S.rt=null;H=null;render();showGate()});
 document.getElementById('wd').addEventListener('change',e=>{const v=e.target.value;if(!v)return;S.date=v;S.open=null;S.msg='';S.conflict=null;load()});
 
@@ -641,7 +677,7 @@ async function load(){
 }
 setInterval(()=>{if(document.visibilityState==='visible'&&!S.busy&&!S.open&&!stepsPending)load()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!S.open&&!stepsPending)load()});
-document.getElementById('refresh').addEventListener('click',()=>{S.msg='';load();if(TAB==='hours')loadHours()});
+document.getElementById('refresh').addEventListener('click',()=>{S.msg='';load();if(TAB==='hours')loadHours();if(TAB==='ms')loadMs()});
 document.getElementById('banner').addEventListener('click',async e=>{if(!e.target.closest('[data-act="resync"]')||S.busy)return;
   S.busy=true;render();try{const r=await api('resync');apply(r.data);S.msg=r.result.left?(r.result.left+' still not copied. Smartsheet may be down; try again later.'):'Everything is copied to Smartsheet.';S.msgBad=!!r.result.left}catch(err){S.msg='Copy failed: '+err.message;S.msgBad=true}S.busy=false;render()});
 
@@ -786,18 +822,67 @@ const tone=x=>x==null?'':x>=1?'good':x>=0.9?'warn':'bad';
 const toneTxt=x=>x==null?'':x>=1?'tg-ok':x>=0.9?'tg-warn':'tg-bad';
 const wkLabel=wk=>new Date(wk+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 
+const TABS=['board','ms','hours'];
 function setTab(t){
   TAB=t;
-  document.getElementById('tab-board').hidden=t!=='board';
-  document.getElementById('tab-hours').hidden=t!=='hours';
-  document.getElementById('tab-btn-board').setAttribute('aria-selected',String(t==='board'));
-  document.getElementById('tab-btn-hours').setAttribute('aria-selected',String(t==='hours'));
-  document.querySelector('.wdl').hidden=t==='hours';
-  try{history.replaceState(null,'',t==='hours'?'#hours':location.pathname+location.search)}catch(e){}
+  TABS.forEach(x=>{document.getElementById('tab-'+x).hidden=t!==x;document.getElementById('tab-btn-'+x).setAttribute('aria-selected',String(t===x))});
+  document.querySelector('.wdl').hidden=t!=='board';
+  try{history.replaceState(null,'',t==='board'?location.pathname+location.search:'#'+t)}catch(e){}
   if(t==='hours'){if(H)renderHours();loadHours()}
+  if(t==='ms'){renderMs();loadMs()}
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==TAB)setTab(b.dataset.tab)});
-document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const n=TAB==='board'?'hours':'board';setTab(n);document.getElementById('tab-btn-'+n).focus()});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const i=TABS.indexOf(TAB),n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];setTab(n);document.getElementById('tab-btn-'+n).focus()});
+
+// ---------- Milestones (billing) ----------
+// Which drops feed each milestone lives in Supabase → Table Editor → el_milestones (read with the publishable key).
+// Progress comes from the drops already on the board (S.sheet), so the tab is always as current as the board.
+let MS=null,msLoading=false;
+async function loadMs(){
+  if(msLoading)return;msLoading=true;
+  const msg=document.getElementById('ms-msg');
+  if(!MS)msg.textContent='Loading milestones…';
+  try{
+    const res=await fetch(CONFIG.restUrl+'/el_milestones?site_key=eq.palestine&order=sort&select=sort,name,zones,note,feeds',{headers:{apikey:CONFIG.key}});
+    if(!res.ok)throw new Error('The milestone list returned '+res.status+'.');
+    MS=await res.json();msg.textContent='';msg.className='msg';
+  }catch(e){msg.textContent=e instanceof TypeError?'Can’t reach the milestone list. Check the connection and tap Refresh.':e.message;msg.className='msg bad'}
+  msLoading=false;renderMs();
+}
+function feedNums(f){
+  // drops and credit for one feed: share × the drop type on its lines
+  const t=S.sheet&&S.sheet[f.type];let n=0,cr=0;
+  if(t)LETTERS.forEach(l=>{if(f.lines&&!f.lines.includes(l))return;const c=t.L[l];if(!c||!c.scope)return;n+=c.scope;
+    for(let i=0;i<c.scope;i++)cr+=dropCredit((c.drops&&c.drops[i])||[0,0,0])});
+  const sh=Number(f.share)||0;return {n:n*sh,cr:cr*sh,pct:n?cr/n:0};
+}
+function renderMs(){
+  const list=document.getElementById('ms-list'),k=document.getElementById('ms-kpis');
+  if(!MS||!S.sheet){list.innerHTML='';k.innerHTML='';return}
+  let fed=0,half=0,full=0;
+  list.innerHTML=MS.map(m=>{
+    const feeds=Array.isArray(m.feeds)?m.feeds:[];
+    const meta=m.zones?('Zone'+(/[-,]/.test(m.zones)?'s ':' ')+esc(m.zones)):'';
+    if(!feeds.length)return '<article class="ms off"><div><div class="nm">'+esc(m.name)+'</div>'+(meta?'<div class="meta">'+meta+'</div>':'')+
+      '<div class="chips"><span class="chip none">'+esc(m.note||'No drops assigned yet')+'</span></div></div><div class="msbar"></div><div class="pc" style="color:var(--muted)">–</div></article>';
+    fed++;
+    const rows=feeds.map(f=>Object.assign({f},feedNums(f)));
+    const drops=rows.reduce((a,r)=>a+r.n,0),earned=rows.reduce((a,r)=>a+r.cr,0),p=drops?earned/drops*100:0;
+    if(p>=99.95)full++;else if(p>=50)half++;
+    const flag=p>=99.95?'<span class="flag f">Ready for final invoice</span>':p>=50?'<span class="flag h">Ready for 50% invoice</span>':p>0?'<span class="flag ip">In progress</span>':'<span class="flag ns">Not started</span>';
+    const togo=p<50&&drops?'<span>'+(Math.ceil((drops*0.5-earned)*10)/10).toFixed(1)+' drops’ worth of work to reach 50%</span>':'';
+    const cls=p>=99.95?'full':p>=50?'half':'';
+    return '<article class="ms"><div><div class="nm">'+esc(m.name)+'</div><div class="meta">'+(meta?meta+' · ':'')+Math.round(drops)+' drop'+(Math.round(drops)===1?'':'s')+'</div>'+
+      '<div class="chips">'+feeds.map(f=>'<span class="chip">'+esc(f.label||f.type)+'</span>').join('')+'</div></div>'+
+      '<div class="msbar"><div class="mstrk"><i class="'+cls+'" style="width:'+Math.min(100,p).toFixed(1)+'%"></i><span class="msmk" title="50% invoice"></span></div><div class="mstrk-l"><span>0</span><span>50% invoice</span><span>100</span></div></div>'+
+      '<div class="pc">'+p.toFixed(1)+'%</div><div class="st">'+flag+togo+'</div>'+
+      '<details><summary>Where the % comes from</summary><table><tr><th>Drops</th><th>Count</th><th>Board % for those drops</th><th>Credit</th></tr>'+
+      rows.map(r=>'<tr><td>'+esc(r.f.label||r.f.type)+'</td><td class="n">'+Math.round(r.n)+'</td><td class="n">'+(r.pct*100).toFixed(1)+'%</td><td class="n">'+r.cr.toFixed(2)+'</td></tr>').join('')+
+      '<tr><td><b>Total</b></td><td class="n"><b>'+Math.round(drops)+'</b></td><td></td><td class="n"><b>'+earned.toFixed(2)+'</b></td></tr></table></details></article>';
+  }).join('');
+  k.innerHTML=[['Milestones fed by the board',fed+' / '+MS.length,'the rest still need drops assigned'],['Ready for 50% invoice',half,'at or past 50%, not yet 100%'],['Ready for final invoice',full,'at 100%']]
+    .map(x=>'<div class="kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="s">'+x[2]+'</div></div>').join('');
+}
 
 function loadChartLib(){
   if(window.Chart)return Promise.resolve();
@@ -961,7 +1046,7 @@ function drawBurn(labels,E,Sp,P,Ck){
 
 render();
 load();
-if(location.hash==='#hours')setTab('hours');
+if(location.hash==='#hours')setTab('hours');else if(location.hash==='#ms')setTab('ms');
 })();
 </script>
 </body>
