@@ -207,6 +207,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
 .ms-gh h2{margin:0;font-size:18px}
 .ms-cell{border-top:2px solid var(--line);padding:10px 0 4px}
 .ms-cell h3{margin:0 0 2px;font:700 15px var(--mono)}
+.ms-comb{background:var(--hatch);border-radius:6px;padding:0 10px;margin:4px 0 6px}.ms-comb .n{font-weight:700}
+.ms-comb .ms-trk{background:var(--panel)}
 .ms-rw{display:grid;grid-template-columns:minmax(170px,250px) minmax(140px,1fr) 64px 230px;gap:12px;align-items:center;padding:6px 0}
 .ms-rw .n{font-weight:600}.ms-rw .p{font:700 14px var(--mono);text-align:right}
 .ms-rw .sub{display:block;font:12px var(--mono);color:var(--muted);font-weight:400}
@@ -384,7 +386,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--muted)}
     </section>
     <section class="ms-grp" aria-labelledby="ms-h">
       <div class="ms-gh"><h2 id="ms-h">Phase 2A electrical milestones, by cell</h2><span class="ms-l" id="ms-sync"></span></div>
-      <p class="ms-l" style="margin:0 0 10px;max-width:100ch">The exact milestone list isn't confirmed yet, so this follows the cell structure: each cell's power drops (this board), lift cell and controls (the Cell Board). The dashed line marks the 50% partial invoice. Power drops use this board's step credit; lift cell and controls use the Cell Board's %, where install steps count 90% and the last 10% comes when pieces pass QC.</p>
+      <p class="ms-l" style="margin:0 0 10px;max-width:100ch">The exact milestone list isn't confirmed yet, so this follows the cell structure: each cell's power drops (this board), lift cell and controls (the Cell Board), plus a combined line where each of the three counts a third. The dashed line marks the 50% partial invoice. Power drops use this board's step credit; lift cell and controls use the Cell Board's %, where install steps count 90% and the last 10% comes when pieces pass QC.</p>
       <div id="ms-rows"></div>
     </section>
   </div>
@@ -837,13 +839,19 @@ function renderMs(){
   const C=MSD?MSD.cells:null;
   const part=(cell,k)=>C&&C[cell]?C[cell][k]:null;
   // totals: drops by drop count; lift cell and controls by piece count
-  const T={drops:{d:0,s:0,h:0,n:0},lift:{w:0,v:0,h:0,n:0},ctrl:{w:0,v:0,h:0,n:0}};
+  const T={drops:{d:0,s:0,h:0,n:0},lift:{w:0,v:0,h:0,n:0},ctrl:{w:0,v:0,h:0,n:0},comb:{v:0,h:0,n:0}};
   const addPc=(t,x)=>{if(!x||x.pct==null)return;t.w+=x.pieces;t.v+=x.pct*x.pieces;t.n++;if(x.pct>=50)t.h++};
   let rows='';
   for(const [num,ctrlCells,liftCell] of MS_CELLS){
     const dr=msDrops(num),dp=msP(dr.p);
     T.drops.d+=dr.d;T.drops.s+=dr.s;T.drops.n++;if(dp!=null&&dp>=50)T.drops.h++;
     let h='<div class="ms-cell"><h3>Cell '+num+' · '+esc(ctrlCells.map(c=>c.replace(' ','')).join(' + '))+'</h3>';
+    // combined: power drops, lift cell and controls count a third each (controls across AIB + MIB weighted by pieces)
+    const lfc=part(liftCell,'lift'),cx=ctrlCells.map(c=>part(c,'ctrl')).filter(x=>x&&x.pct!=null);
+    const cw=cx.reduce((a,x)=>a+x.pieces,0),cP=cx.length?(cw?cx.reduce((a,x)=>a+x.pct*x.pieces,0)/cw:cx.reduce((a,x)=>a+x.pct,0)/cx.length):null;
+    const comb=MSD&&dr.p!=null&&lfc&&lfc.pct!=null&&cP!=null?msP((dr.p+lfc.pct+cP)/3):null;
+    if(comb!=null){T.comb.v+=comb;T.comb.n++;if(comb>=50)T.comb.h++}
+    h+='<div class="ms-comb">'+msRow('Cell '+num+' combined','power drops + lift cell + controls, a third each',comb,(comb!=null?(Math.round((50-comb)*10)/10)+' points to 50%':''))+'</div>';
     h+=msRow('Power drops',fmt(Math.round(dr.d*10)/10)+' of '+dr.s+' drops'+(ctrlCells.length>1?' (both cells)':''),dp,fmt(Math.ceil((dr.s*.5-dr.d)*10)/10)+' drops’ worth of work to 50%');
     const lf=part(liftCell,'lift');addPc(T.lift,lf);
     h+=msRow('LC'+num+' · Lift cell',msPiecesSub(lf),lf?msP(lf.pct):null,lf?(Math.round((50-lf.pct)*10)/10)+' points to 50%':'');
@@ -857,8 +865,8 @@ function renderMs(){
   const tile=(l,p,s)=>'<div class="ms-k"><div class="l">'+l+'</div><div class="v">'+(p==null?'—':p.toFixed(1)+'%')+'</div>'+msBar(p)+'<div class="s" style="margin-top:6px">'+s+'</div></div>';
   const dP=T.drops.s?msP(T.drops.d/T.drops.s*100):null,lP=T.lift.w?msP(T.lift.v/T.lift.w):null,cP=T.ctrl.w?msP(T.ctrl.v/T.ctrl.w):null;
   document.getElementById('ms-tot').innerHTML=tile('Power drops (this board)',dP,fmt(Math.round(T.drops.d*10)/10)+' of '+T.drops.s+' drops’ worth of credit')+
-    tile('Lift cells (Cell Board)',MSD?lP:null,MSD?'all 14 lift cells, weighted by piece count':'loading…')+tile('Controls (Cell Board)',MSD?cP:null,MSD?'all 16 cells, weighted by piece count':'loading…');
-  document.getElementById('ms-kp').innerHTML=[['Power drop areas past 50%',T.drops.h+' / '+T.drops.n],['Lift cells past 50%',MSD?T.lift.h+' / '+T.lift.n:'—'],['Controls cells past 50%',MSD?T.ctrl.h+' / '+T.ctrl.n:'—']]
+    tile('Lift cells (Cell Board)',MSD?lP:null,MSD?'all 14 lift cells, weighted by piece count':msErr?'didn’t load':'loading…')+tile('Controls (Cell Board)',MSD?cP:null,MSD?'all 16 cells, weighted by piece count':msErr?'didn’t load':'loading…');
+  document.getElementById('ms-kp').innerHTML=[['Cells past 50% combined',MSD?T.comb.h+' / '+T.comb.n:'—'],['Power drop areas past 50%',T.drops.h+' / '+T.drops.n],['Lift cells past 50%',MSD?T.lift.h+' / '+T.lift.n:'—'],['Controls cells past 50%',MSD?T.ctrl.h+' / '+T.ctrl.n:'—']]
     .map(k=>'<div class="ms-k"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div></div>').join('');
   document.getElementById('ms-sync').textContent=MSD&&MSD.cellBoardSync?'Cell Board last read Buckeye 2.0 at '+new Date(MSD.cellBoardSync).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
 }
