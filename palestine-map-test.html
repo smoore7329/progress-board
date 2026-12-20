@@ -228,6 +228,9 @@ body.printon .mfp{background:none}
 .maptools .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .maptools .seg button{border:0;background:var(--bg);color:var(--muted);font:600 12px var(--f-body);padding:5px 10px;min-height:32px;cursor:pointer}
 .maptools .seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.map.lvlon .sq.m:not(.ov){opacity:.22;pointer-events:none}
+.sq.m.ov{z-index:2;border-width:1.5px;border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.sq.m.ov[hidden]{display:none}
 .maphint{font-size:12px;color:var(--muted);margin:4px 2px 0}
 .testbar{background:#7a4fd0;color:#fff;font:600 13px var(--f-body);text-align:center;padding:6px 10px}
 .map{position:relative;margin:4px auto 6px}
@@ -643,6 +646,7 @@ function buildMap(){
   const zoom = el("div", "zoom maptools");
   const goto = el("select"); goto.setAttribute("aria-label", "Go to an area"); goto.append(new Option("Go to…", ""));
   zoom.append(goto);
+  const lvlSel = el("select"); lvlSel.setAttribute("aria-label", "Map layer"); zoom.append(lvlSel);
   let printSeg = null;
   if (CFG.printImg && CFG.printBox){
     printSeg = el("span", "seg"); printSeg.setAttribute("role", "group"); printSeg.setAttribute("aria-label", "Drawing");
@@ -673,21 +677,25 @@ function buildMap(){
     const g = byPh[code]; g.ids.push(it.row_id); g.x0 = Math.min(g.x0, x0); g.x1 = Math.max(g.x1, x1); g.v0 = Math.min(g.v0, v0); g.v1 = Math.max(g.v1, v1);
     return it;
   };
-  const leftovers = []; const gratings = {};
+  const leftovers = []; const gratings = {}; const OV = [];   // OV: grating / decking / ramps, drawn as map layers
   // aisle and tote-wall columns
   const COL = {};
   for (const [, a, b, labs] of M.strips){ const w = (b - a) / labs.length; labs.forEach((l, i) => COL[l] = [a + i * w, a + (i + 1) * w]); }
   for (const ph of [...(B.aisles || []), ...(B.tote || [])]){
     const code = mcode(ph.code);
     for (const r of ph.rows || []){
-      const nm = mnorm(r.name); const col = COL[nm];
+      const nm = mnorm(r.name); const col = COL[nm]; let rb0 = 1e9, rb1 = -1e9;
       for (const i of r.items || []){
         const b0 = i.b ? i.b[0] : 1, b1 = i.b ? i.b[1] : b0;
         if (!col){ leftovers.push({ raw: i, where: nm }); continue; }
-        const off = M.botShift[nm] || 0;
+        const off = M.botShift[nm] || 0; rb0 = Math.min(rb0, b0 - 1 + off); rb1 = Math.max(rb1, b1 + off);
         sqAt(i, code.startsWith("TW") ? ph.name.replace(/^.*– /, "") + " · " + nm : nm, code, col[0], col[1], b0 - 1 + off, b1 + off);
       }
-      for (const g of r.extra || []) (gratings[ph.name] ||= []).push({ k: g.k, n: nm + " · " + (g.t || g.n) });
+      for (const g of r.extra || []){
+        const lv = /Level\s*(\d)/i.exec(g.n || "")?.[1] || String(g.t || "").replace(/\D/g, "");
+        if (col && rb1 > rb0 && lv) OV.push({ raw: g, where: nm, code, x0: col[0], x1: col[1], v0: rb0, v1: rb1, lvl: "G" + lv, tag: "G" + lv });
+        else (gratings[ph.name] ||= []).push({ k: g.k, n: nm + " · " + (g.t || g.n) });
+      }
     }
   }
   // MiniBot deck
@@ -713,10 +721,12 @@ function buildMap(){
     list.forEach((r, i) => { const c = i % cols, w = Math.floor(i / cols); sqAt(r, where, code, x0 + c * cw, x0 + (c + 1) * cw, v1 - (w + 1) * rh, v1 - w * rh); });
     return list;
   };
+  const LCG = { LCW001S: [1274, 1379, "Lift Cell West"], LCE001S: [1487, 1584, "Lift Cell East"] };
   for (const g of B.other || []){
     const code = mcode(g.code); const items = g.items || []; let used = [];
-    if (code === "LCW001S") used = grid(code, "Lift Cell West", items, [828, 830, 984, 1085, 826, 1084], 1274, 1379, 32, 44.5, 2);
-    else if (code === "LCE001S") used = grid(code, "Lift Cell East", items, [827, 829, 1083, 983, 1082, 825], 1487, 1584, 32, 44.5, 2);
+    if (LCG[code]) for (const i of items){ const lv = /Grating Level\s*(\d)/i.exec(i.n || "")?.[1]; if (lv){ const [a, b, w] = LCG[code]; OV.push({ raw: i, where: w, code, x0: a, x1: b, v0: 32, v1: 44.5, lvl: "G" + lv, tag: "Grating L" + lv }); used.push(i); } }
+    if (code === "LCW001S") used = used.concat(grid(code, "Lift Cell West", items, [828, 830, 984, 1085, 826, 1084], 1274, 1379, 32, 44.5, 2));
+    else if (code === "LCE001S") used = used.concat(grid(code, "Lift Cell East", items, [827, 829, 1083, 983, 1082, 825], 1487, 1584, 32, 44.5, 2));
     else if (code === "SNC001S"){
       used = grid(code, "Settle & Close", items, [831, 832, 985], 1195, 1272, 37, 42.6, 1)
         .concat(grid(code, "Core steel", items, [833, 834], 1195, 1272, 32, 36.9, 2))
@@ -747,6 +757,17 @@ function buildMap(){
     const [x0, x1, v0, v1, cols] = TL[pl.code], pw = 3, cw = (x1 - x0 - pw * 2) / cols, rows = 6 / cols, rh = (v1 - v0 - 0.9) / rows;
     PARTS.forEach((p, i) => { const raw = pl.cells[p]; if (!raw) return; const c = i % cols, r = Math.floor(i / cols), top = v1 - 0.9 - r * rh; sqAt(raw, pl.code, pl.code, x0 + pw + c * cw, x0 + pw + (c + 1) * cw, top - rh, top, AB[p]); });
   }
+  const DZ = { MBD001S: [1379, 1487, 2, 15.05], MBD002S: [1379, 1487, 15.05, 28.84], MBD003S: [1379, 1487, 28.84, 44.5], MBD004S: [1366, 1499, 44.5, 47.8], MBD005S: [1266, 1600, 47.8, 53] };
+  const levelsLeft = [];
+  for (const l of B.levels || []){
+    const code = mcode(l.code), z = DZ[code];
+    if (!z){ levelsLeft.push(l); continue; }
+    for (const [key, raw] of Object.entries(l.cells || {})){
+      const lvl = key.startsWith("L") ? "D" + key.slice(1) : key;   // L4 -> D4, R1-3 stays
+      OV.push({ raw, where: (M.ph[code] || [code])[0] + " deck", code, x0: z[0], x1: z[1], v0: z[2], v1: z[3], lvl, tag: key.startsWith("L") ? "Deck L" + key.slice(1) : "Ramps " + key.slice(1) });
+    }
+  }
+  for (const o of OV){ const it = sqAt(o.raw, o.where, o.code, o.x0, o.x1, o.v0, o.v1, o.tag); if (it){ const n = SQ.get(it.row_id); n.classList.add("ov"); n.dataset.lvl = o.lvl; n.hidden = true; } }
   // phase labels (pointer-events off so they never block a tap)
   const phCards = [];
   for (const [code, g] of Object.entries(byPh)){
@@ -776,14 +797,22 @@ function buildMap(){
     if (v === "*"){ PZ.z = 1; PZ.tx = PZ.ty = 1e9; layoutMap(); saveView(); return; }
     const g = byPh[v]; zoomToBox(g.x0, g.x1, g.v0, g.v1);
   });
-  MAPEL = { map, sc, objs };
+  const LV = [...new Set(OV.map(o => o.lvl))];
+  const lvName = k => k[0] === "G" ? "Grating – Level " + k.slice(1) : k[0] === "D" ? "Decking – Level " + k.slice(1) : "Ramps – Levels " + k.slice(1).replace("-", "–");
+  const lvOrder = k => (k[0] === "G" ? 0 : k[0] === "D" ? 100 : 200) + parseInt(k.replace(/\D/g, "") || "0", 10);
+  lvlSel.append(new Option("Showing: structure", ""));
+  for (const k of LV.sort((a, b) => lvOrder(a) - lvOrder(b))) lvlSel.append(new Option("Showing: " + lvName(k), k));
+  lvlSel.addEventListener("change", () => setMapLevel(lvlSel.value));
+  if (!LV.length) lvlSel.remove();
+  MAPEL = { map, sc, objs, lvlSel };
   bindPanZoom(sc);
+  setMapLevel(store.get("maplvl") || "");
   const sv = store.get("mapview");
   if (sv && sv.z > 1){ PZ.z = sv.z; layoutMap(); centerOn(sv.cx, sv.cv); } else { PZ.z = 1; PZ.tx = PZ.ty = 1e9; layoutMap(); }
   if (printSeg) setPrint(store.get("print") || "faint");
   // what doesn't sit on the print: decking levels & ramps, aisle grating, MADD platforms, anything new
   const extraNodes = [], extraCards = [];
-  if (B.levels?.length){ const lc = levelsCard(B.levels); extraNodes.push(lc); extraCards.push(lc); }
+  if (levelsLeft.length){ const lc = levelsCard(levelsLeft); extraNodes.push(lc); extraCards.push(lc); }
   const gr = Object.entries(gratings).map(([name, items]) => ({ name: "Grating · " + name.replace(/^PSTX3BP\w+ – /, ""), items }));
   if (gr.length){ const [ob, oc] = otherCards(gr); extraNodes.push(ob); extraCards.push(...oc); }
   if (madd.length){ const pc = platformCard(madd); extraNodes.push(pc); extraCards.push(pc); }
@@ -906,6 +935,13 @@ function bindPanZoom(sc){
     e.preventDefault();
   });
 }
+function setMapLevel(k){
+  if (!MAPEL) return;
+  if (k && ![...MAPEL.lvlSel.options].some(o => o.value === k)) k = "";
+  store.set("maplvl", k); MAPEL.lvlSel.value = k;
+  MAPEL.map.classList.toggle("lvlon", !!k);
+  for (const n of MAPEL.map.querySelectorAll(".sq.ov")) n.hidden = n.dataset.lvl !== k;
+}
 function setPrint(v){
   store.set("print", v);
   document.body.classList.toggle("printon", v !== "off");
@@ -926,7 +962,7 @@ for (const b of document.querySelectorAll(".viewtog button")) b.addEventListener
 function paint(rid){
   const it = ITEM.get(Number(rid)), b = SQ.get(Number(rid)); if (!it || !b) return;
   const tasks = tasksFor(it); const fill = b.firstChild; const q = qcOf(it.row_id);
-  b.className = b.className.split(" ").filter(c => c === "sq" || c === "inline" || c === "sel" || c === "m").join(" ");
+  b.className = b.className.split(" ").filter(c => c === "sq" || c === "inline" || c === "sel" || c === "m" || c === "ov").join(" ");
   if (pending.get(it.row_id)) b.classList.add("pending");
   if (FLAGS[it.row_id]) b.classList.add("mm");
   if (q && q.tags) b.classList.add("tagged");
