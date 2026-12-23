@@ -182,8 +182,9 @@ function render(errMsg){
   var cols=[p].concat(K);
   s+='<div class="card"><h2>Cost vs budget</h2><div class="tw"><table><thead><tr><th>Category</th>'+cols.map(function(r){return '<th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' budget</th><th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' to date</th>';}).join('')+'</tr></thead><tbody>';
   cats.forEach(function(ct){s+='<tr><td>'+ct[0]+'</td>'+cols.map(function(r){var b=n(r.v[ct[1]]),t=ct[2].reduce(function(a,k){return a+n(r.v[k]);},0);return '<td class="small" style="font-size:13.5px">'+(b?money(b):'–')+'</td><td style="font-weight:600'+(b&&t>b?';color:var(--down)':'')+'">'+money(t)+'</td>';}).join('')+'</tr>';});
+  s+='<tr><td>Contingency <span class="small">(held back)</span></td>'+cols.map(function(r){var b=n(r.v['Budget - Contingency']);return '<td class="small" style="font-size:13.5px">'+(b?money(b):'–')+'</td><td class="small" style="font-size:13.5px">–</td>';}).join('')+'</tr>';
   s+='</tbody><tfoot><tr><td style="font-weight:700">Total</td>'+cols.map(function(r){return '<td style="font-weight:700">'+(n(r.v['Total cost budget'])?money(r.v['Total cost budget']):'–')+'</td><td style="font-weight:700">'+money(r.v['Total cost to date'])+'</td>';}).join('')+'</tr></tfoot></table></div>'+
-    '<div class="small">Red = spent more than that line\'s budget. Payroll entries ending in .99 are time clock estimates until the office\'s figures come in.</div></div>';
+    '<div class="small">Budget = 85% of the contract (15% target margin), with 3% of the contract held as contingency. Red = spent more than that line\'s budget. Payroll entries ending in .99 are time clock estimates until the office\'s figures come in.</div></div>';
   s+='</div>';
   $('app').innerHTML=s;wire();
 }
