@@ -71,6 +71,10 @@ input[type=password]{height:44px;border:1px solid #D5D9E0;border-radius:8px;padd
 .modal{position:fixed;inset:0;background:rgba(20,23,28,.35);display:flex;align-items:center;justify-content:center;padding:20px}
 .modal .card{width:100%;max-width:380px}
 .empty{color:var(--muted);padding:30px 0;text-align:center}
+.pill.ready{background:#E3F2E8;color:var(--up)}.pill.coming{background:var(--warnbg);color:#9A4208}.pill.invoiced{background:#E6EEFB;color:var(--blue2)}.pill.late{background:#FBE4E1;color:#A4281B}
+.bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bk>div{background:#F7F8FA;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.bk b{font-family:'Space Grotesk';font-size:22px}
 </style>
 </head>
 <body>
@@ -182,6 +186,7 @@ function render(errMsg){
   for(var c=1;c<=ncol;c++){s+='<div class="col">';stat.filter(function(x){return (x.b.col||1)===c;}).forEach(function(x){s+=cardHtml(x,P);});s+='</div>';}
   s+='</div>';
 
+  s+=billingHtml();
   s+=budgetHtml();
   s+=weeksHtml(act);
   if(fin.length){s+='<div class="card"><details><summary>Finished jobs ('+fin.length+')</summary><div style="margin-top:12px" class="tw"><table><thead><tr><th>Board</th><th>Final %</th><th>Last day logged</th><th></th></tr></thead><tbody>'+
@@ -245,6 +250,44 @@ function budgetHtml(){
   var notIn=D.boards.filter(function(b){return b.status==='active'&&!budgetRow(b.ssRow);}).map(function(b){return b.name;});
   if(notIn.length)s+='<div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink2);background:#F7F8FA;border-radius:8px;padding:12px 14px"><div class="lbl">Not in the budget tracker yet</div><div>'+esc(notIn.join(', '))+'</div><div class="small">These show progress only until their contract, budgets and milestones are added.</div></div>';
   return s+'</div></div>';
+}
+
+// ---------- billing heads-up ----------
+// Milestone halves from the Smartsheet Milestones sheet, status worked out by overview-api from the boards:
+// coming up at 40% / 90%, ready at 50% / 100% (final needs QC), invoiced = sent, not yet paid.
+function billingHtml(){
+  var L=D.billing||[];
+  var s='<div class="card"><div class="hrow"><h2>Billing heads-up</h2><span class="small" style="font-size:13px">From the Smartsheet Milestones sheet and the boards</span></div>';
+  if(D.billingErr)s+='<div class="warn">Couldn\'t read the Milestones sheet: '+esc(D.billingErr)+'</div>';
+  if(!L.length)return s+'<div class="empty">No milestones yet.</div></div>';
+  function sum(a){return a.reduce(function(t,x){return t+(Number(x.amount)||0);},0);}
+  var ready=L.filter(function(x){return x.status==='ready';}),coming=L.filter(function(x){return x.status==='coming';}),
+      inv=L.filter(function(x){return x.status==='invoiced';}),late=inv.filter(function(x){return x.days!=null&&x.days>30;}),
+      unm=L.filter(function(x){return x.status==='unmapped';});
+  s+='<div class="bk">'+
+    '<div><span class="lbl">Ready to bill now</span><b class="up">'+money(sum(ready))+'</b><span class="small">'+ready.length+' milestone'+(ready.length===1?'':'s')+'</span></div>'+
+    '<div><span class="lbl">Coming up</span><b style="color:#9A4208">'+money(sum(coming))+'</b><span class="small">'+coming.length+' at 40–49% or 90–99%</span></div>'+
+    '<div><span class="lbl">Invoiced, not paid</span><b style="color:var(--blue2)">'+money(sum(inv))+'</b><span class="small">'+inv.length+' invoice'+(inv.length===1?'':'s')+(late.length?' · <span class="down">'+late.length+' over 30 days</span>':'')+'</span></div>'+
+    '</div>';
+  var show=ready.concat(coming,inv);
+  var ord={ready:0,coming:1,invoiced:2};
+  show.sort(function(a,b){return (ord[a.status]-ord[b.status])||((b.pct||0)-(a.pct||0));});
+  if(show.length){
+    s+='<div class="tw"><table><thead><tr><th>Milestone</th><th style="text-align:left">Contract</th><th>Progress</th><th style="text-align:left">Status</th><th>Amount</th><th style="text-align:left">Invoice</th></tr></thead><tbody>';
+    show.forEach(function(x){
+      var st=x.status==='ready'?'<span class="pill ready">Ready to bill '+(x.half==='final'?'final 50%':x.half==='first'?'1st 50%':'')+'</span>':
+        x.status==='coming'?'<span class="pill coming">Coming up · '+(x.half==='final'?'final at 100% + QC':'1st 50% at 50%')+'</span>':
+        '<span class="pill '+(x.days!=null&&x.days>30?'late':'invoiced')+'">Invoiced · awaiting payment</span>';
+      var pr=x.pct==null?'<span class="small">–</span>':'<div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bar" style="width:110px"><i style="width:'+Math.min(100,x.pct)+'%;background:'+(x.status==='ready'?'#1B7340':'#1F4FC4')+'"></i></div><b style="width:44px">'+f1(x.pct)+'%</b></div>';
+      s+='<tr><td style="font-weight:600">'+esc(x.base)+(x.half==='first'?' <span class="small">1st 50%</span>':x.half==='final'?' <span class="small">final 50%</span>':'')+'</td>'+
+        '<td style="text-align:left;color:var(--ink2)">'+esc(String(x.project).replace(/^.* - /,''))+'</td><td>'+pr+'</td><td style="text-align:left">'+st+'</td>'+
+        '<td style="font-weight:600">'+money(x.amount)+'</td><td style="text-align:left;color:var(--ink2)">'+(x.status==='invoiced'?esc(x.invoice||'no #')+(x.days!=null?' · '+x.days+' days':''):'–')+'</td></tr>';});
+    s+='</tbody></table></div>';
+  } else s+='<div class="small" style="font-size:13px">Nothing ready, coming up or waiting on payment right now.</div>';
+  if(unm.length){var jobs={};unm.forEach(function(x){var j=String(x.project).replace(/^.* - /,'');jobs[j]=(jobs[j]||0)+1;});
+    s+='<div class="small" style="font-size:13px">Not matched to a board yet: '+Object.keys(jobs).map(function(j){return jobs[j]+' '+esc(j)+' milestone'+(jobs[j]===1?'':'s');}).join(', ')+'. Mark these by hand in the Milestones sheet until they are.</div>';}
+  s+='<div class="small">Coming up at 40% (for the 1st 50%) and 90% (final 50%, installed and waiting on QC). Ready at 50%, and at 100% with QC passed. Mechanical milestones count Mech work only. Enter the Invoiced date and Paid date on the Milestones sheet to move a row along.</div>';
+  return s+'</div>';
 }
 
 function weeksHtml(act){
