@@ -177,6 +177,7 @@ function render(errMsg){
       '</div><div class="small">Projected margin '+money(w['Projected margin'])+(w['Projected margin %']!=null&&w['Projected margin %']!==''?' ('+pctTxt(w['Projected margin %'])+')':'')+' · Cash position '+money(w['Cash position'])+'</div></div>';});
   s+='</div>';
   s+=billingHtml(JOB);
+  s+=hoursHtml(JOB);
   // cost vs budget by category
   var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Supplies','Budget - Supplies',['Supplies to date']],['Other','Budget - Other',['Other to date']]];
   var cols=[p].concat(K);
@@ -187,6 +188,33 @@ function render(errMsg){
     '<div class="small">Budget = 85% of the contract (15% target margin), with 3% of the contract held as contingency. Red = spent more than that line\'s budget. Payroll entries ending in .99 are time clock estimates until the office\'s figures come in.</div></div>';
   s+='</div>';
   $('app').innerHTML=s;wire();
+}
+// ---------- hours: bid vs SOW vs earned (job_hours table, worked out by overview-api) ----------
+function hoursHtml(job){
+  var H=(D.hours||{})[job];
+  if(D.hoursErr)return '<div class="warn">Couldn\'t work out the hours table: '+esc(D.hoursErr)+'</div>';
+  if(!H||!H.lines||!H.lines.length)return '';
+  function hr(v){return v==null?'–':Math.round(v).toLocaleString();}
+  var s='<div class="card"><div class="hrow"><h2>Hours: bid vs SOW vs earned</h2><span class="small" style="font-size:13px">SOW hours = what the contract pays for · earned = SOW hours × % complete on the board</span></div>';
+  var groups={};H.lines.forEach(function(l){(groups[l.contract]=groups[l.contract]||[]).push(l);});
+  var tot={bid:0,sow:0,earned:0};
+  s+='<div class="tw"><table><thead><tr><th>Line</th><th>Bid hrs</th><th>SOW hrs</th><th>Bid vs SOW</th><th>% complete</th><th>Earned hrs</th></tr></thead><tbody>';
+  Object.keys(groups).forEach(function(g){var L=groups[g],sb=0,ss=0,se=0;
+    s+='<tr><td colspan="6" style="font-weight:700;background:#F7F8FA">'+esc(g)+'</td></tr>';
+    L.forEach(function(l){var d=(l.bid==null||!l.sow)?null:l.bid-l.sow;sb+=l.bid||0;ss+=l.sow||0;se+=l.earned||0;
+      var dtxt=!l.sow?'<span class="small">not in SOW</span>':d==null?'–':Math.abs(d)<0.5?'even':(d>0?'<span class="down">'+hr(d)+' more bid</span>':'<span class="up">'+hr(-d)+' cushion</span>');
+      s+='<tr><td style="padding-left:22px">'+esc(l.line)+(l.units&&l.sowEach?' <span class="small">'+l.units+' × '+l.sowEach+'</span>':'')+(l.note?'<div class="small">'+esc(l.note)+'</div>':'')+'</td>'+
+        '<td>'+hr(l.bid)+'</td><td>'+(l.sow?hr(l.sow):'<span class="small">0</span>')+'</td><td>'+dtxt+'</td>'+
+        '<td>'+(l.pct==null?'<span class="small">'+(l.sow?'not on a board':'–')+'</span>':f1(l.pct)+'%')+'</td><td style="font-weight:600">'+hr(l.earned)+'</td></tr>';});
+    tot.bid+=sb;tot.sow+=ss;tot.earned+=se;
+    s+='<tr><td style="font-weight:600">'+esc(g)+' total</td><td style="font-weight:600">'+hr(sb)+'</td><td style="font-weight:600">'+hr(ss)+'</td><td></td><td>'+(ss?f1(se/ss*100)+'%':'–')+'</td><td style="font-weight:700">'+hr(se)+'</td></tr>';});
+  s+='</tbody><tfoot><tr><td style="font-weight:700">Job total</td><td style="font-weight:700">'+hr(tot.bid)+'</td><td style="font-weight:700">'+hr(tot.sow)+'</td><td></td><td style="font-weight:700">'+(tot.sow?f1(tot.earned/tot.sow*100)+'%':'–')+'</td><td style="font-weight:700">'+hr(tot.earned)+'</td></tr></tfoot></table></div>';
+  if(H.timeClock!=null){var r=tot.earned?H.timeClock/tot.earned:null;
+    s+='<div class="bk"><div><span class="lbl">Earned hours</span><b>'+hr(tot.earned)+'</b><span class="small">of '+hr(tot.sow)+' SOW hours</span></div>'+
+      '<div><span class="lbl">Time clock hours since start</span><b>'+hr(H.timeClock)+'</b><span class="small">All crews incl. management, since '+esc(H.start||'')+'</span></div>'+
+      '<div><span class="lbl">Clock hours per earned hour</span><b class="'+(r==null?'':r>1.05?'down':'up')+'">'+(r==null?'–':r.toFixed(2))+'</b><span class="small">Under 1.00 = beating the SOW hours</span></div></div>';}
+  s+='<div class="small">Bid hours for cell lines come from the BEAZ200 bid loaded on the Cells board (lift PND counts toward XIB). "More bid" = we planned more hours than the SOW pays for. Time clock hours include management and anyone the clock didn\'t tag to another project, so the ratio runs a little high.</div>';
+  return s+'</div>';
 }
 function wire(){$('rf').onclick=load;$('so').onclick=function(){ls('ov_token',null);D=null;showLogin();};$('cp').onclick=pwForm;}
 function billingHtml(job){
