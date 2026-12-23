@@ -367,7 +367,14 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
     return memo[n.id]=v;}
   function pkVal(p){return nodeVal(p.node);}
   function discVal(cell,k){var l=T.cells[cell].top[k];return l.length?wavg(l):null;}
-  function cellVal(cell,k){if(k)return discVal(cell,k);var c=T.cells[cell];return c.node?wavg(c.node.kids):null;}
+  // SOW hours per unit (Buckeye 2.0 SOWs): a cell's whole % and the Project % weight each discipline by these, so a big
+  // AOB counts more than a small MIB and lift doesn't count as a full third. Same numbers as overview-api (CB_SOW).
+  var SOWH={AOB:{mech:997.5,ctrl:1300,lift:440},AIB:{mech:1070,ctrl:875,lift:270},MIB:{mech:360,ctrl:235},XIB:{mech:980,ctrl:1235,lift:108}};
+  function sowW(cell,k){var t=SOWH[cell.slice(0,3)];return (t&&t[k])||0;}
+  function cellSow(cell){var w=0;['mech','ctrl','lift'].forEach(function(k){if(T.cells[cell].top[k].length)w+=sowW(cell,k);});return w;}
+  function cellVal(cell,k){if(k)return discVal(cell,k);var n=0,d=0;
+    ['mech','ctrl','lift'].forEach(function(x){var v=discVal(cell,x);if(v===null)return;var w=sowW(cell,x);n+=v*w;d+=w;});
+    if(d>0)return n/d;var c=T.cells[cell];return c.node?wavg(c.node.kids):null;}
   function pct(v){return v===null?null:Math.floor(v+1e-9)===100?100:Math.round(v)>=100?99:Math.round(v);}
   function hasMiss(cell,keys){return (keys||['mech','ctrl','lift']).some(function(k){return T.cells[cell][k].some(function(p){return p.items.some(function(it){return flag(it.node.id)[1];});});});}
   function full(p,id){return nOf(id)>=p.steps.length;}
@@ -571,7 +578,8 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
     document.getElementById('stats').innerHTML=s;
     var all=0,done=0,qc=0;
     CELLS.forEach(function(id){['mech','ctrl','lift'].forEach(function(k){T.cells[id][k].forEach(function(p){p.items.forEach(function(it){all++;if(full(p,it.node.id)||isPass(it.node.id))done++;if(isPass(it.node.id))qc++;});});});});
-    var proj=avg(CELLS.map(function(id){return cellVal(id);}).filter(function(x){return x!==null;}));
+    var pn=0,pd=0;CELLS.forEach(function(id){var v=cellVal(id),w=cellSow(id);if(v!==null&&w>0){pn+=v*w;pd+=w;}});
+    var proj=pd>0?pn/pd:avg(CELLS.map(function(id){return cellVal(id);}).filter(function(x){return x!==null;}));
     var mh=Math.round((S.mhTotals||[]).reduce(function(a,r){return a+r.mh;},0));
     document.getElementById('totals').innerHTML=
       '<div class="tot"><span>Project</span><b>'+pct(proj)+'%</b></div>'+
