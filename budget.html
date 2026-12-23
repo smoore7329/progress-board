@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Job Budget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--line:#E1E4EA;--line2:#EEF0F3;--ink:#14171C;--ink2:#3A404B;--muted:#5B6270;--blue:#1F4FC4;--blue2:#163A92;--up:#1B7340;--down:#B4490B;--warnbg:#FDF0E6;--track:#E8EBF0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif}
+a{color:var(--blue)}a:hover{color:var(--blue2)}
+h1,h2,.big{font-family:'Space Grotesk',sans-serif}
+.wrap{max-width:1300px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:22px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+h1{margin:0;font-size:30px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:1px solid #D5D9E0;border-radius:8px;overflow:hidden;background:#fff}
+.seg button{height:40px;padding:0 14px;border:0;background:#fff;font:600 14px Inter;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--blue);color:#fff}
+.lnk{background:none;border:0;color:var(--blue);font:500 13px Inter;cursor:pointer;padding:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.kpis .card{gap:5px}
+.kpis .big{font-size:30px;font-weight:700}
+.small{font-size:12px;color:var(--muted)}
+.up{color:var(--up)}.flat{color:var(--muted)}.down{color:var(--down)}
+.cols{display:grid;grid-template-columns:repeat(var(--ncol,3),minmax(0,1fr));gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px}
+@media (max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+a.bc{text-decoration:none;color:inherit}
+a.bc:hover{border-color:var(--blue);box-shadow:0 2px 10px rgba(20,23,28,.08)}
+.bh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bn{font-family:'Space Grotesk';font-size:19px;font-weight:600}
+.open{font-size:13px;font-weight:600;color:var(--blue);white-space:nowrap}
+.pr{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.pr .big{font-size:42px;font-weight:700;line-height:1}
+.deltas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#F7F8FA;border-radius:8px;padding:9px 11px}
+.deltas b{font-size:15px}
+.step{display:grid;grid-template-columns:112px 1fr 50px;align-items:center;gap:10px;font-size:13px}
+.bar{position:relative;height:8px;background:var(--track);border-radius:4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--blue)}
+.bar.tall{height:12px;border-radius:6px}.bar.tall i{border-radius:6px}
+.bar .mk{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--ink2);border-top:1px solid var(--line2);padding-top:10px}
+.warn{font-size:12.5px;color:var(--down);background:var(--warnbg);border-radius:8px;padding:7px 10px}
+.flag{border-color:#F2C9A8}
+h2{margin:0;font-size:19px}
+.hrow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 11px;text-align:right;font-size:13.5px;white-space:nowrap;border-bottom:1px solid var(--line2)}
+th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:600;font-size:12.5px}
+.pill.Red{background:#FBE4E1;color:#A4281B}.pill.Yellow{background:var(--warnbg);color:#9A4208}.pill.Green{background:#E3F2E8;color:var(--up)}
+.gain{display:inline-block;min-width:54px;padding:4px 8px;border-radius:6px;font-weight:600}
+.cat{display:grid;grid-template-columns:130px 1fr 170px;align-items:center;gap:10px;font-size:13px}
+details summary{cursor:pointer;font-weight:600}
+.login{max-width:380px;margin:12vh auto;padding:0 20px}
+.login form{display:flex;flex-direction:column;gap:12px}
+input[type=password]{height:44px;border:1px solid #D5D9E0;border-radius:8px;padding:0 12px;font:15px Inter}
+.btn{height:44px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:600 15px Inter;cursor:pointer}
+.btn:disabled{opacity:.6}
+.err{color:var(--down);font-size:13px;min-height:18px}
+.modal{position:fixed;inset:0;background:rgba(20,23,28,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{width:100%;max-width:380px}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+.pill.ready{background:#E3F2E8;color:var(--up)}.pill.coming{background:var(--warnbg);color:#9A4208}.pill.invoiced{background:#E6EEFB;color:var(--blue2)}.pill.late{background:#FBE4E1;color:#A4281B}
+.bk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bk>div{background:#F7F8FA;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.bk b{font-family:'Space Grotesk';font-size:22px}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">Loading…</div></div>
+<script>
+(function(){
+'use strict';
+// One job's budget page. Same password and sign-in as the overview (overview-api, token in this browser).
+// budget.html?job=Buckeye%202.0  (the Job name as in the Smartsheet Project Summary). No job: list of jobs.
+var API='https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/overview-api';
+var D=null, busy=false, JOB=new URLSearchParams(location.search).get('job')||'';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function $(id){return document.getElementById(id);}
+function call(body){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){
+    return r.json().catch(function(){return {error:'server',message:'The server didn\'t answer properly.'};}).then(function(j){
+      if(!r.ok||j.error){var e=new Error(j.message||'Something went wrong.');e.code=j.error;throw e;}return j;});
+  },function(){throw new Error('Can\'t reach the server. Check the internet connection.');});
+}
+function f1(v){return (Math.round(v*10)/10).toFixed(1);}
+function money(v){if(v==null||v===''||isNaN(Number(v)))return '–';v=Number(v);var a=Math.abs(v),s=v<0?'−':'';
+  return s+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?Math.round(a/1e3).toLocaleString()+'k':Math.round(a).toLocaleString());}
+function frac(v){if(v==null||v===''||isNaN(Number(v)))return null;v=Number(v);return Math.abs(v)<=1.5?v*100:v;}
+function pctTxt(v){var x=frac(v);return x==null?'–':f1(x)+'%';}
+function contract(v){var c=Number(v['Revised contract']);if(!c)c=Number(v['Original contract'])+Number(v['Approved change orders']||0);return c||0;}
+function pwForm(){
+  var m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="card"><h2>Change password</h2><form id="pf" style="display:flex;flex-direction:column;gap:10px">'+
+    '<label class="lbl" for="po">Current password</label><input type="password" id="po" autocomplete="current-password">'+
+    '<label class="lbl" for="pn">New password (8+ characters)</label><input type="password" id="pn" autocomplete="new-password">'+
+    '<div class="err" id="pe"></div><div style="display:flex;gap:10px"><button class="btn" type="submit" style="flex:1">Save</button><button class="btn" type="button" id="px" style="flex:1;background:#5B6270">Cancel</button></div></form></div>';
+  document.body.appendChild(m);$('po').focus();
+  $('px').onclick=function(){m.remove();};
+  $('pf').onsubmit=function(ev){ev.preventDefault();$('pe').textContent='';
+    call({action:'password',token:ls('ov_token'),old:$('po').value,new:$('pn').value}).then(function(){m.querySelector('.card').innerHTML='<h2>Password changed</h2><div>Other signed-in browsers were signed out.</div><button class="btn" type="button" id="pk">OK</button>';$('pk').onclick=function(){m.remove();};},
+      function(e){$('pe').textContent=e.message;});};
+}
+function showLogin(msg){
+  $('app').innerHTML='<div class="login"><div class="card"><h1 style="font-size:24px">Job budget</h1>'+
+    '<form id="lf"><label class="lbl" for="pw">Overview password</label><input type="password" id="pw" autocomplete="current-password" autofocus>'+
+    '<div class="err" id="le">'+esc(msg||'')+'</div><button class="btn" id="lb" type="submit">Sign in</button></form></div></div>';
+  $('lf').onsubmit=function(ev){ev.preventDefault();var b=$('lb');b.disabled=true;$('le').textContent='';
+    call({action:'login',password:$('pw').value}).then(function(j){ls('ov_token',j.token);load();},
+      function(e){b.disabled=false;$('le').textContent=e.message;});};
+}
+function load(){
+  var t=ls('ov_token');if(!t)return showLogin();
+  if(busy)return;busy=true;
+  call({action:'data',token:t}).then(function(j){busy=false;D=j;render();},function(e){busy=false;
+    if(e.code==='signin'){ls('ov_token',null);showLogin(e.message);}
+    else if(D){render(e.message);} else $('app').innerHTML='<div class="wrap"><div class="warn">'+esc(e.message)+'</div><button class="lnk" onclick="location.reload()">Try again</button></div>';});
+}
+function jobs(){return ((D.budget&&D.budget.rows)||[]).filter(function(r){return !r.parent;});}
+function kids(p){return D.budget.rows.filter(function(r){return r.parent===p.id;});}
+function n(v){var x=Number(v);return isNaN(x)?0:x;}
+function tile(lbl,big,sub,cls){return '<div class="card"><div class="lbl">'+lbl+'</div><div class="big"'+(cls?' style="color:'+cls+'"':'')+'>'+big+'</div><div class="small" style="font-size:13px">'+sub+'</div></div>';}
+function bar(lbl,pct,val,color){return '<div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--ink2)">'+lbl+'</span><b>'+val+'</b></div><div class="bar tall"><i style="width:'+Math.max(0,Math.min(100,pct||0))+'%;background:'+color+'"></i></div></div>';}
+
+function render(errMsg){
+  var all=jobs(),top='<div class="top"><div><a href="overview.html" style="font-size:13px;text-decoration:none">← All boards</a>';
+  var tail='<div class="ctrls"><button class="lnk" id="rf" type="button">Refresh</button><button class="lnk" id="cp" type="button">Change password</button><button class="lnk" id="so" type="button">Sign out</button></div></div>';
+  var when='Live as of '+new Date(D.generatedAt).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+
+    (D.budgetAt?' · Smartsheet read '+new Date(D.budgetAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'');
+  var p=null;all.forEach(function(r){if(String(r.v['Job']||r.v['Project'])===JOB)p=r;});
+  var s='<div class="wrap">';
+  if(!p){
+    s+=top+'<h1>Job budgets</h1><div class="sub">'+when+'</div></div>'+tail;
+    if(errMsg)s+='<div class="warn">'+esc(errMsg)+'</div>';
+    if(JOB)s+='<div class="warn">No job named "'+esc(JOB)+'" in the Project Summary.</div>';
+    s+='<div class="card">'+(all.length?all.map(function(r){var j=String(r.v['Job']||r.v['Project']);return '<a href="budget.html?job='+encodeURIComponent(j)+'" style="font-size:16px;font-weight:600">'+esc(j)+' →</a>';}).join(''):'<div class="empty">No jobs in the Project Summary yet.</div>')+'</div></div>';
+    $('app').innerHTML=s;wire();return;
+  }
+  var v=p.v,K=kids(p),c=contract(v),billed=n(v['Billed to date']),paid=n(v['Paid to date']),out=n(v['Outstanding']),cost=n(v['Total cost to date']),cash=n(v['Cash position']);
+  var ready=(D.billing||[]).filter(function(x){return x.status==='ready'&&String(x.project).indexOf(JOB+' - ')===0;});
+  var rsum=ready.reduce(function(t,x){return t+n(x.amount);},0);
+  var boards=(D.boards||[]).filter(function(b){return b.ssRow&&(b.ssRow===p.id||K.some(function(k){return k.id===b.ssRow;}));});
+  s+=top+'<h1>'+esc(JOB)+' — budget &amp; billing</h1><div class="sub">'+(v['Start date']?'Start '+esc(new Date(String(v['Start date']).slice(0,10)+'T12:00:00Z').toLocaleDateString([], {month:'numeric',day:'numeric',year:'2-digit',timeZone:'UTC'}))+' · ':'')+when+
+    (D.budget&&D.budget.permalink?' · <a href="'+esc(D.budget.permalink)+'" target="_blank" rel="noopener">Open in Smartsheet</a>':'')+'</div>'+
+    (boards.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+boards.map(function(b){return '<a href="'+esc(b.url)+'" target="_blank" rel="noopener" style="font-size:13px;font-weight:600;padding:8px 12px;border:1px solid #D5D9E0;border-radius:8px;background:#fff;text-decoration:none">'+esc(b.name)+' →</a>';}).join('')+'</div>':'')+'</div>'+tail;
+  if(errMsg)s+='<div class="warn">'+esc(errMsg)+'</div>';
+  if(D.budgetErr)s+='<div class="warn">Couldn\'t read the Project Summary: '+esc(D.budgetErr)+'</div>';
+  s+='<div class="kpis">'+
+    tile('Contract',c?money(c):'–',K.map(function(k){return esc(String(k.v['Project']).replace(/^.* - /,''))+' '+money(contract(k.v));}).join(' · '))+
+    tile('Billed',money(billed),c?f1(billed/c*100)+'% of contract':'')+
+    tile('Paid',money(paid),out>0.5?'Outstanding '+money(out):'Nothing outstanding')+
+    tile('Cost to date',money(cost),v['% of budget spent']!=null&&v['% of budget spent']!==''?pctTxt(v['% of budget spent'])+' of budget':'No budget entered yet')+
+    tile('Cash position',money(cash),'Paid in minus cost to date',cash<0?'var(--down)':'var(--up)')+
+    tile('Ready to bill now',money(rsum),ready.length+' milestone'+(ready.length===1?'':'s'),rsum>0?'var(--up)':'')+
+    '</div>';
+  // one card per contract
+  s+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">';
+  (K.length?K:[p]).forEach(function(k){var w=k.v,kc=contract(w),done=frac(w['% complete']),bp=kc?n(w['Billed to date'])/kc*100:null,sp=frac(w['% of budget spent']);
+    s+='<div class="card"><div class="hrow"><h2>'+esc(String(w['Project']).replace(/^.* - /,''))+'</h2>'+(w['Spend vs progress']?'<span class="pill '+esc(w['Spend vs progress'])+'">'+esc(w['Spend vs progress'])+'</span>':'<span class="small">Spend vs progress: needs budget</span>')+'</div>'+
+      bar('Progress (board)',done,done==null?'–':f1(done)+'%','#1F4FC4')+
+      bar('Billed of contract',bp,bp==null?'–':f1(bp)+'%','#6B7686')+
+      bar('Budget spent',sp,sp==null?'no budget yet':f1(sp)+'%',sp!=null&&done!=null&&sp>done+1?'#C2570C':'#1B7340')+
+      '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;font-size:13px">'+
+      [['Contract',kc?money(kc):'–'],['Billed',money(w['Billed to date'])],['Paid',money(w['Paid to date'])],['Cost to date',money(w['Total cost to date'])]].map(function(a){return '<div><div class="small">'+a[0]+'</div><b style="font-size:15px">'+a[1]+'</b></div>';}).join('')+
+      '</div><div class="small">Projected margin '+money(w['Projected margin'])+(w['Projected margin %']!=null&&w['Projected margin %']!==''?' ('+pctTxt(w['Projected margin %'])+')':'')+' · Cash position '+money(w['Cash position'])+'</div></div>';});
+  s+='</div>';
+  s+=billingHtml(JOB);
+  // cost vs budget by category
+  var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Supplies','Budget - Supplies',['Supplies to date']],['Other','Budget - Other',['Other to date']]];
+  var cols=[p].concat(K);
+  s+='<div class="card"><h2>Cost vs budget</h2><div class="tw"><table><thead><tr><th>Category</th>'+cols.map(function(r){return '<th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' budget</th><th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' to date</th>';}).join('')+'</tr></thead><tbody>';
+  cats.forEach(function(ct){s+='<tr><td>'+ct[0]+'</td>'+cols.map(function(r){var b=n(r.v[ct[1]]),t=ct[2].reduce(function(a,k){return a+n(r.v[k]);},0);return '<td class="small" style="font-size:13.5px">'+(b?money(b):'–')+'</td><td style="font-weight:600'+(b&&t>b?';color:var(--down)':'')+'">'+money(t)+'</td>';}).join('')+'</tr>';});
+  s+='</tbody><tfoot><tr><td style="font-weight:700">Total</td>'+cols.map(function(r){return '<td style="font-weight:700">'+(n(r.v['Total cost budget'])?money(r.v['Total cost budget']):'–')+'</td><td style="font-weight:700">'+money(r.v['Total cost to date'])+'</td>';}).join('')+'</tr></tfoot></table></div>'+
+    '<div class="small">Red = spent more than that line\'s budget. Payroll entries ending in .99 are time clock estimates until the office\'s figures come in.</div></div>';
+  s+='</div>';
+  $('app').innerHTML=s;wire();
+}
+function wire(){$('rf').onclick=load;$('so').onclick=function(){ls('ov_token',null);D=null;showLogin();};$('cp').onclick=pwForm;}
+function billingHtml(job){
+  var L=(D.billing||[]).filter(function(x){return String(x.project).indexOf(job+' - ')===0;});
+  var s='<div class="card"><div class="hrow"><h2>Billing heads-up</h2><span class="small" style="font-size:13px">From the Smartsheet Milestones sheet and the boards</span></div>';
+  if(D.billingErr)s+='<div class="warn">Couldn\'t read the Milestones sheet: '+esc(D.billingErr)+'</div>';
+  if(!L.length)return s+'<div class="empty">No milestones yet.</div></div>';
+  function sum(a){return a.reduce(function(t,x){return t+(Number(x.amount)||0);},0);}
+  var ready=L.filter(function(x){return x.status==='ready';}),coming=L.filter(function(x){return x.status==='coming';}),
+      inv=L.filter(function(x){return x.status==='invoiced';}),late=inv.filter(function(x){return x.days!=null&&x.days>30;}),
+      unm=L.filter(function(x){return x.status==='unmapped';});
+  s+='<div class="bk">'+
+    '<div><span class="lbl">Ready to bill now</span><b class="up">'+money(sum(ready))+'</b><span class="small">'+ready.length+' milestone'+(ready.length===1?'':'s')+'</span></div>'+
+    '<div><span class="lbl">Coming up</span><b style="color:#9A4208">'+money(sum(coming))+'</b><span class="small">'+coming.length+' at 40–49% or 90–99%</span></div>'+
+    '<div><span class="lbl">Invoiced, not paid</span><b style="color:var(--blue2)">'+money(sum(inv))+'</b><span class="small">'+inv.length+' invoice'+(inv.length===1?'':'s')+(late.length?' · <span class="down">'+late.length+' over 30 days</span>':'')+'</span></div>'+
+    '</div>';
+  var show=ready.concat(coming,inv);
+  var ord={ready:0,coming:1,invoiced:2};
+  show.sort(function(a,b){return (ord[a.status]-ord[b.status])||((b.pct||0)-(a.pct||0));});
+  if(show.length){
+    s+='<div class="tw"><table><thead><tr><th>Milestone</th><th style="text-align:left">Contract</th><th>Progress</th><th style="text-align:left">Status</th><th>Amount</th><th style="text-align:left">Invoice</th></tr></thead><tbody>';
+    show.forEach(function(x){
+      var st=x.status==='ready'?'<span class="pill ready">Ready to bill '+(x.half==='final'?'final 50%':x.half==='first'?'1st 50%':'')+'</span>':
+        x.status==='coming'?'<span class="pill coming">Coming up · '+(x.half==='final'?'final at 100% + QC':'1st 50% at 50%')+'</span>':
+        '<span class="pill '+(x.days!=null&&x.days>30?'late':'invoiced')+'">Invoiced · awaiting payment</span>';
+      var pr=x.pct==null?'<span class="small">–</span>':'<div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bar" style="width:110px"><i style="width:'+Math.min(100,x.pct)+'%;background:'+(x.status==='ready'?'#1B7340':'#1F4FC4')+'"></i></div><b style="width:44px">'+f1(x.pct)+'%</b></div>';
+      s+='<tr><td style="font-weight:600">'+esc(x.base)+(x.half==='first'?' <span class="small">1st 50%</span>':x.half==='final'?' <span class="small">final 50%</span>':'')+'</td>'+
+        '<td style="text-align:left;color:var(--ink2)">'+esc(String(x.project).replace(/^.* - /,''))+'</td><td>'+pr+'</td><td style="text-align:left">'+st+'</td>'+
+        '<td style="font-weight:600">'+money(x.amount)+'</td><td style="text-align:left;color:var(--ink2)">'+(x.status==='invoiced'?esc(x.invoice||'no #')+(x.days!=null?' · '+x.days+' days':''):'–')+'</td></tr>';});
+    s+='</tbody></table></div>';
+  } else s+='<div class="small" style="font-size:13px">Nothing ready, coming up or waiting on payment right now.</div>';
+  if(unm.length){var jobs={};unm.forEach(function(x){var j=String(x.project).replace(/^.* - /,'');jobs[j]=(jobs[j]||0)+1;});
+    s+='<div class="small" style="font-size:13px">Not matched to a board yet: '+Object.keys(jobs).map(function(j){return jobs[j]+' '+esc(j)+' milestone'+(jobs[j]===1?'':'s');}).join(', ')+'. Mark these by hand in the Milestones sheet until they are.</div>';}
+  s+='<div class="small">Coming up at 40% (for the 1st 50%) and 90% (final 50%, installed and waiting on QC). Ready at 50%, and at 100% with QC passed. Mechanical milestones count Mech work only. Enter the Invoiced date and Paid date on the Milestones sheet to move a row along.</div>';
+  return s+'</div>';
+}
+load();
+setInterval(function(){if(D&&document.visibilityState==='visible')load();},10*60*1000);
+})();
+</script>
+</body>
+</html>
