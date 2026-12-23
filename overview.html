@@ -186,8 +186,7 @@ function render(errMsg){
   for(var c=1;c<=ncol;c++){s+='<div class="col">';stat.filter(function(x){return (x.b.col||1)===c;}).forEach(function(x){s+=cardHtml(x,P);});s+='</div>';}
   s+='</div>';
 
-  s+=billingHtml();
-  s+=budgetHtml();
+  s+=jobsHtml();
   s+=weeksHtml(act);
   if(fin.length){s+='<div class="card"><details><summary>Finished jobs ('+fin.length+')</summary><div style="margin-top:12px" class="tw"><table><thead><tr><th>Board</th><th>Final %</th><th>Last day logged</th><th></th></tr></thead><tbody>'+
     fin.map(function(b){var l=b.days[b.days.length-1];return '<tr><td>'+esc(b.name)+'</td><td>'+(l?f1(l.pct)+'%':'–')+'</td><td>'+(l?l.day:'–')+'</td><td><a href="'+esc(b.url)+'">Open board</a></td></tr>';}).join('')+
@@ -221,73 +220,17 @@ function cardHtml(x,P){
   return h+'</a>';
 }
 
-function budgetHtml(){
-  var B=D.budget,s='<div class="card"><div class="hrow"><h2>Job budget</h2><span class="small" style="font-size:13px">From the Smartsheet Project Summary'+
-    (D.budgetAt?' · read '+new Date(D.budgetAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+
-    (B&&B.permalink?' · <a href="'+esc(B.permalink)+'" target="_blank" rel="noopener">Open in Smartsheet</a>':'')+'</span></div>';
-  if(D.budgetErr)s+='<div class="warn">Couldn\'t read the Project Summary: '+esc(D.budgetErr)+'</div>';
-  if(!B||!B.rows||!B.rows.length)return s+'<div class="empty">No jobs in the Project Summary yet.</div></div>';
-  var parents=B.rows.filter(function(r){return !r.parent;});
-  s+='<div class="tw"><table><thead><tr><th>Job / contract</th><th>Contract</th><th>Billed</th><th>Paid</th><th>Cost to date</th><th>Budget spent</th><th>% complete</th><th>Spend vs progress</th><th>Proj. margin</th><th>Cash position</th></tr></thead><tbody>';
-  function row(r,kid){var v=r.v,c=contract(v),cash=Number(v['Cash position']);
-    return '<tr><td style="'+(kid?'padding-left:26px;color:var(--ink2)':'font-weight:700')+'">'+esc(v['Project']||'')+'</td><td>'+(c?money(c):'–')+'</td><td>'+money(v['Billed to date'])+'</td><td>'+money(v['Paid to date'])+'</td><td>'+money(v['Total cost to date'])+'</td>'+
-      '<td>'+pctTxt(v['% of budget spent'])+'</td><td>'+pctTxt(v['% complete'])+'</td><td>'+(v['Spend vs progress']?'<span class="pill '+esc(v['Spend vs progress'])+'">'+esc(v['Spend vs progress'])+'</span>':'–')+'</td>'+
-      '<td>'+money(v['Projected margin'])+(v['Projected margin %']!=null&&v['Projected margin %']!==''?' ('+pctTxt(v['Projected margin %'])+')':'')+'</td>'+
-      '<td class="'+(isNaN(cash)?'':cash<0?'down':'up')+'" style="font-weight:600">'+money(v['Cash position'])+'</td></tr>';}
-  parents.forEach(function(p){s+=row(p,false);B.rows.filter(function(r){return r.parent===p.id;}).forEach(function(k){s+=row(k,true);});});
-  s+='</tbody></table></div>';
-  // spending by category per job
-  var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Supplies','Budget - Supplies',['Supplies to date']],['Other','Budget - Other',['Other to date']]];
-  s+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px">';
-  parents.forEach(function(p){var v=p.v,done=frac(v['% complete']);
-    var any=cats.some(function(c){return Number(v[c[1]])>0;});
-    s+='<div style="display:flex;flex-direction:column;gap:9px"><div class="lbl">'+esc(v['Project'])+': spent vs budget by category</div>';
-    if(!any)s+='<div class="small" style="font-size:13px">Category budgets aren\'t entered yet. Spent so far: '+cats.map(function(c){var t=c[2].reduce(function(a,k){return a+Number(v[k]||0);},0);return c[0]+' '+money(t);}).join(' · ')+'</div>';
-    else{cats.forEach(function(c){var bud=Number(v[c[1]]||0),sp=c[2].reduce(function(a,k){return a+Number(v[k]||0);},0),pc=bud?sp/bud*100:0;
-      s+='<div class="cat"><span style="color:var(--ink2)">'+c[0]+'</span><div class="bar tall"><i style="width:'+Math.min(100,pc)+'%;background:'+(done!=null&&pc>done+1?'#C2570C':'#1F4FC4')+'"></i>'+(done!=null?'<span class="mk" style="left:calc('+Math.min(100,done)+'% - 1px)"></span>':'')+'</div><span style="text-align:right"><b>'+money(sp)+'</b> of '+(bud?money(bud):'–')+'</span></div>';});
-      s+='<div class="small">Bar = share of the category budget spent'+(done!=null?' · black line = % complete ('+f1(done)+'%) · orange = spending ahead of progress':'')+'</div>';}
-    s+='</div>';});
-  var notIn=D.boards.filter(function(b){return b.status==='active'&&!budgetRow(b.ssRow);}).map(function(b){return b.name;});
-  if(notIn.length)s+='<div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink2);background:#F7F8FA;border-radius:8px;padding:12px 14px"><div class="lbl">Not in the budget tracker yet</div><div>'+esc(notIn.join(', '))+'</div><div class="small">These show progress only until their contract, budgets and milestones are added.</div></div>';
-  return s+'</div></div>';
-}
-
-// ---------- billing heads-up ----------
-// Milestone halves from the Smartsheet Milestones sheet, status worked out by overview-api from the boards:
-// coming up at 40% / 90%, ready at 50% / 100% (final needs QC), invoiced = sent, not yet paid.
-function billingHtml(){
-  var L=D.billing||[];
-  var s='<div class="card"><div class="hrow"><h2>Billing heads-up</h2><span class="small" style="font-size:13px">From the Smartsheet Milestones sheet and the boards</span></div>';
-  if(D.billingErr)s+='<div class="warn">Couldn\'t read the Milestones sheet: '+esc(D.billingErr)+'</div>';
-  if(!L.length)return s+'<div class="empty">No milestones yet.</div></div>';
-  function sum(a){return a.reduce(function(t,x){return t+(Number(x.amount)||0);},0);}
-  var ready=L.filter(function(x){return x.status==='ready';}),coming=L.filter(function(x){return x.status==='coming';}),
-      inv=L.filter(function(x){return x.status==='invoiced';}),late=inv.filter(function(x){return x.days!=null&&x.days>30;}),
-      unm=L.filter(function(x){return x.status==='unmapped';});
-  s+='<div class="bk">'+
-    '<div><span class="lbl">Ready to bill now</span><b class="up">'+money(sum(ready))+'</b><span class="small">'+ready.length+' milestone'+(ready.length===1?'':'s')+'</span></div>'+
-    '<div><span class="lbl">Coming up</span><b style="color:#9A4208">'+money(sum(coming))+'</b><span class="small">'+coming.length+' at 40–49% or 90–99%</span></div>'+
-    '<div><span class="lbl">Invoiced, not paid</span><b style="color:var(--blue2)">'+money(sum(inv))+'</b><span class="small">'+inv.length+' invoice'+(inv.length===1?'':'s')+(late.length?' · <span class="down">'+late.length+' over 30 days</span>':'')+'</span></div>'+
-    '</div>';
-  var show=ready.concat(coming,inv);
-  var ord={ready:0,coming:1,invoiced:2};
-  show.sort(function(a,b){return (ord[a.status]-ord[b.status])||((b.pct||0)-(a.pct||0));});
-  if(show.length){
-    s+='<div class="tw"><table><thead><tr><th>Milestone</th><th style="text-align:left">Contract</th><th>Progress</th><th style="text-align:left">Status</th><th>Amount</th><th style="text-align:left">Invoice</th></tr></thead><tbody>';
-    show.forEach(function(x){
-      var st=x.status==='ready'?'<span class="pill ready">Ready to bill '+(x.half==='final'?'final 50%':x.half==='first'?'1st 50%':'')+'</span>':
-        x.status==='coming'?'<span class="pill coming">Coming up · '+(x.half==='final'?'final at 100% + QC':'1st 50% at 50%')+'</span>':
-        '<span class="pill '+(x.days!=null&&x.days>30?'late':'invoiced')+'">Invoiced · awaiting payment</span>';
-      var pr=x.pct==null?'<span class="small">–</span>':'<div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div class="bar" style="width:110px"><i style="width:'+Math.min(100,x.pct)+'%;background:'+(x.status==='ready'?'#1B7340':'#1F4FC4')+'"></i></div><b style="width:44px">'+f1(x.pct)+'%</b></div>';
-      s+='<tr><td style="font-weight:600">'+esc(x.base)+(x.half==='first'?' <span class="small">1st 50%</span>':x.half==='final'?' <span class="small">final 50%</span>':'')+'</td>'+
-        '<td style="text-align:left;color:var(--ink2)">'+esc(String(x.project).replace(/^.* - /,''))+'</td><td>'+pr+'</td><td style="text-align:left">'+st+'</td>'+
-        '<td style="font-weight:600">'+money(x.amount)+'</td><td style="text-align:left;color:var(--ink2)">'+(x.status==='invoiced'?esc(x.invoice||'no #')+(x.days!=null?' · '+x.days+' days':''):'–')+'</td></tr>';});
-    s+='</tbody></table></div>';
-  } else s+='<div class="small" style="font-size:13px">Nothing ready, coming up or waiting on payment right now.</div>';
-  if(unm.length){var jobs={};unm.forEach(function(x){var j=String(x.project).replace(/^.* - /,'');jobs[j]=(jobs[j]||0)+1;});
-    s+='<div class="small" style="font-size:13px">Not matched to a board yet: '+Object.keys(jobs).map(function(j){return jobs[j]+' '+esc(j)+' milestone'+(jobs[j]===1?'':'s');}).join(', ')+'. Mark these by hand in the Milestones sheet until they are.</div>';}
-  s+='<div class="small">Coming up at 40% (for the 1st 50%) and 90% (final 50%, installed and waiting on QC). Ready at 50%, and at 100% with QC passed. Mechanical milestones count Mech work only. Enter the Invoiced date and Paid date on the Milestones sheet to move a row along.</div>';
-  return s+'</div>';
+// ---------- job budgets: one line per job, each opens its own page (budget.html) ----------
+function jobsHtml(){
+  var B=D.budget;if(!B||!B.rows)return D.budgetErr?'<div class="warn">Couldn\'t read the Project Summary: '+esc(D.budgetErr)+'</div>':'';
+  var P=B.rows.filter(function(r){return !r.parent;});if(!P.length)return '';
+  var s='<div class="card"><div class="hrow"><h2>Job budgets</h2><span class="small" style="font-size:13px">Each job opens its own budget &amp; billing page</span></div><div class="tw"><table><thead><tr><th>Job</th><th>Contract</th><th>Billed</th><th>Paid</th><th>Cost to date</th><th>Cash position</th><th>Ready to bill</th><th></th></tr></thead><tbody>';
+  P.forEach(function(p){var v=p.v,j=String(v['Job']||v['Project']),cash=Number(v['Cash position']);
+    var rd=(D.billing||[]).filter(function(x){return x.status==='ready'&&String(x.project).indexOf(j+' - ')===0;}).reduce(function(t,x){return t+(Number(x.amount)||0);},0);
+    s+='<tr><td style="font-weight:700">'+esc(j)+'</td><td>'+money(contract(v)||null)+'</td><td>'+money(v['Billed to date'])+'</td><td>'+money(v['Paid to date'])+'</td><td>'+money(v['Total cost to date'])+'</td>'+
+      '<td class="'+(isNaN(cash)?'':cash<0?'down':'up')+'" style="font-weight:600">'+money(v['Cash position'])+'</td><td class="'+(rd>0?'up':'flat')+'" style="font-weight:600">'+(rd>0?money(rd):'–')+'</td>'+
+      '<td><a href="budget.html?job='+encodeURIComponent(j)+'" style="font-weight:600">Open budget →</a></td></tr>';});
+  return s+'</tbody></table></div></div>';
 }
 
 function weeksHtml(act){
