@@ -179,7 +179,7 @@ function render(errMsg){
   s+=billingHtml(JOB);
   s+=hoursHtml(JOB);
   // cost vs budget by category
-  var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Supplies','Budget - Supplies',['Supplies to date']],['Other','Budget - Other',['Other to date']]];
+  var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Materials','Budget - Materials',['Materials to date']],['Other','Budget - Other',['Other to date']]];
   var cols=[p].concat(K);
   s+='<div class="card"><h2>Cost vs budget</h2><div class="tw"><table><thead><tr><th>Category</th>'+cols.map(function(r){return '<th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' budget</th><th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' to date</th>';}).join('')+'</tr></thead><tbody>';
   cats.forEach(function(ct){s+='<tr><td>'+ct[0]+'</td>'+cols.map(function(r){var b=n(r.v[ct[1]]),t=ct[2].reduce(function(a,k){return a+n(r.v[k]);},0);return '<td class="small" style="font-size:13.5px">'+(b?money(b):'–')+'</td><td style="font-weight:600'+(b&&t>b?';color:var(--down)':'')+'">'+money(t)+'</td>';}).join('')+'</tr>';});
