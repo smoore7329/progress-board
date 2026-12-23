@@ -177,8 +177,7 @@ function render(errMsg){
       '</div><div class="small">Projected margin '+money(w['Projected margin'])+(w['Projected margin %']!=null&&w['Projected margin %']!==''?' ('+pctTxt(w['Projected margin %'])+')':'')+' · Cash position '+money(w['Cash position'])+'</div></div>';});
   s+='</div>';
   s+=billingHtml(JOB);
-  s+=hoursHtml(JOB);
-  // cost vs budget by category
+  // cost vs budget by category (above the hours table)
   var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Materials','Budget - Materials',['Materials to date']],['Other','Budget - Other',['Other to date']]];
   var cols=[p].concat(K);
   s+='<div class="card"><h2>Cost vs budget</h2><div class="tw"><table><thead><tr><th>Category</th>'+cols.map(function(r){return '<th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' budget</th><th>'+esc(r===p?'Job':String(r.v['Project']).replace(/^.* - /,''))+' to date</th>';}).join('')+'</tr></thead><tbody>';
@@ -186,6 +185,7 @@ function render(errMsg){
   s+='<tr><td>Contingency <span class="small">(held back)</span></td>'+cols.map(function(r){var b=n(r.v['Budget - Contingency']);return '<td class="small" style="font-size:13.5px">'+(b?money(b):'–')+'</td><td class="small" style="font-size:13.5px">–</td>';}).join('')+'</tr>';
   s+='</tbody><tfoot><tr><td style="font-weight:700">Total</td>'+cols.map(function(r){return '<td style="font-weight:700">'+(n(r.v['Total cost budget'])?money(r.v['Total cost budget']):'–')+'</td><td style="font-weight:700">'+money(r.v['Total cost to date'])+'</td>';}).join('')+'</tr></tfoot></table></div>'+
     '<div class="small">Budget = 85% of the contract (15% target margin), with 3% of the contract held as contingency. Red = spent more than that line\'s budget. Payroll entries ending in .99 are time clock estimates until the office\'s figures come in.</div></div>';
+  s+=hoursHtml(JOB);
   s+='</div>';
   $('app').innerHTML=s;wire();
 }
