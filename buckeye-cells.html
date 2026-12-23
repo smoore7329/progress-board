@@ -315,8 +315,9 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
   var API=(function(){try{var q=new URLSearchParams(location.search).get('api');if(q)return q;}catch(e){}
     return 'https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/buckeye-cells-api';})();
   var CELLS=['AOB 233','AOB 232','AOB 231','AOB 230','MIB 229','AIB 229','AIB 228','XIB 227','XIB 226','XIB 225','AOB 224','AOB 223','AOB 222','AOB 221','MIB 220','AIB 220'];
-  var LCS=[['LC233','AOB 233',1,1],['LC232','AOB 232',2,1],['LC231','AOB 231',3,1],['LC230','AOB 230',4,1],['LC229','AIB 229',5,2],['LC228','AIB 228',7,1],['LC227','XIB 227',8,1],['LC226','XIB 226',9,1],['LC225','XIB 225',10,1],['LC224','AOB 224',11,1],['LC223','AOB 223',12,1],['LC222','AOB 222',13,1],['LC221','AOB 221',14,1],['BL202',null,15,1],['LC220','AIB 220',16,1]];
-  var KIND={AIB:'Adapter inbound cell',AOB:'Adapter outbound cell',MIB:'Mixed inbound cell · no lift cell',XIB:'XIB cell'};
+  var LCS=[['LC233','AOB 233',1,1],['LC232','AOB 232',2,1],['LC231','AOB 231',3,1],['LC230','AOB 230',4,1],['LC229','AIB 229',5,2],['LC228','AIB 228',7,1],['LC227','XIB 227',8,1],['LC226','XIB 226',9,1],['LC225','XIB 225',10,1],['LC224','AOB 224',11,1],['LC223','AOB 223',12,1],['LC222','AOB 222',13,1],['LC221','AOB 221',14,1],['BL202','BL 202',15,1,'ctrl'],['LC220','AIB 220',16,1]];
+  var EXTRA=['BL 202'];// bot lift: cable tray + field cables, not one of the 16 cells (left out of cell totals)
+  var KIND={'BL ':'Bot lift · cable tray and field cables',AIB:'Adapter inbound cell',AOB:'Adapter outbound cell',MIB:'Mixed inbound cell · no lift cell',XIB:'XIB cell'};
   var DN={mech:'Mechanical',ctrl:'Controls',lift:'Lift cell controls electrical'};
   var SETS={M:[['Set',20],['Level',20],['Anchor',30],['Torque',30]],C:[['Pulled',45],['Landed',40],['Tested',15]],T:[['Set',40],['Anchor',30],['Bond',30]]};
 
@@ -333,7 +334,7 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
 
   function buildTree(rows){
     var byId={},cells={};
-    CELLS.forEach(function(c){cells[c]={mech:[],ctrl:[],lift:[],top:{mech:[],ctrl:[],lift:[]},node:null};});
+    CELLS.concat(EXTRA).forEach(function(c){cells[c]={mech:[],ctrl:[],lift:[],top:{mech:[],ctrl:[],lift:[]},node:null};});
     rows.forEach(function(r){byId[r[0]]={id:r[0],parent:r[1],kind:r[2],cell:r[3],disc:r[4],set:r[5],piece:!!r[6],name:r[7],w:r[8],kids:[]};});
     rows.forEach(function(r){var n=byId[r[0]];if(n.parent&&byId[n.parent])byId[n.parent].kids.push(n);});
     rows.forEach(function(r){var n=byId[r[0]];
@@ -394,7 +395,7 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
     if(d.rows){T=buildTree(d.rows);structureAt=d.structureAt;}
     var keep=S&&pending?S.progress:null;
     S=d; if(keep)S.progress=keep;
-    if(!sel)sel=ls('cb_sel')&&CELLS.indexOf(ls('cb_sel'))>-1?ls('cb_sel'):'AIB 220';
+    if(!sel)sel=ls('cb_sel')&&CELLS.concat(EXTRA).indexOf(ls('cb_sel'))>-1?ls('cb_sel'):'AIB 220';
     render();
   }
   function load(full){
@@ -460,11 +461,12 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
     LCS.forEach(function(a){
       var b=el('button','tile lc');b.type='button';b.style.gridColumn=a[2]+' / span '+a[3];
       if(!a[1]){b.className+=' dead';b.disabled=true;b.innerHTML='<span class="id">'+a[0]+'</span><span class="sub">Electrical board only</span>';lr.appendChild(b);return;}
-      var v=layer==='mech'||layer==='ctrl'?null:pct(cellVal(a[1],'lift'));
-      b.className+=' '+tone(v)+(v!==null&&hasMiss(a[1],['lift'])?' miss':'')+(sel===a[1]?' sel':'');
-      b.innerHTML='<span class="id">'+a[0]+'</span><span class="pct">'+(v===null?'—':v+'%')+'</span><span class="sub">'+a[1]+'</span>';
-      b.setAttribute('aria-label',a[0]+', lift cell of '+a[1]+', '+(v===null?'not on this layer':v+' percent'));
-      b.onclick=function(){sel=a[1];ls('cb_sel',sel);open={lift:true};render();};lr.appendChild(b);
+      var dk=a[4]||'lift',onL=layer==='all'||layer===dk;
+      var v=onL?pct(cellVal(a[1],dk)):null;
+      b.className+=' '+tone(v)+(v!==null&&hasMiss(a[1],[dk])?' miss':'')+(sel===a[1]?' sel':'');
+      b.innerHTML='<span class="id">'+a[0]+'</span><span class="pct">'+(v===null?'—':v+'%')+'</span><span class="sub">'+(a[4]?'Bot lift':a[1])+'</span>';
+      b.setAttribute('aria-label',a[0]+(a[4]?', bot lift tray and cables':', lift cell of '+a[1])+', '+(v===null?'not on this layer':v+' percent'));
+      b.onclick=function(){sel=a[1];ls('cb_sel',sel);open=a[4]?{}:{lift:true};render();};lr.appendChild(b);
     });
     var cr=document.getElementById('cellrow');cr.innerHTML='';
     CELLS.forEach(function(id,i){
@@ -546,7 +548,7 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
         call('hours_delete',{id:h.id}).then(function(j){busy=false;S=j.data;render();toast('Entry removed');},function(e){busy=false;showErr(e);});};
       r.appendChild(x);box.appendChild(r);
     });
-    var discs=[['mech','Mechanical'],['ctrl','Controls']].concat(sel.indexOf('MIB')===0?[]:[['lift','Lift cell']]);
+    var discs=EXTRA.indexOf(sel)>-1?[['ctrl','Tray and cables']]:[['mech','Mechanical'],['ctrl','Controls']].concat(sel.indexOf('MIB')===0?[]:[['lift','Lift cell']]);
     var f=el('div','form');
     f.innerHTML='<label class="full">Discipline they worked<select id="hd">'+discs.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join('')+'</select></label>'+
       '<label>People<input id="hp" type="number" min="1" max="60" step="1" inputmode="numeric"></label>'+
@@ -704,9 +706,9 @@ svg.burn text{fill:var(--muted);font:11px var(--sans)}
     var cos=B.budget.filter(function(r){return r.kind==='co';});
     document.getElementById('budSrc').innerHTML='<b style="color:var(--fg)">Budget source.</b> '+esc((B.budget[0]&&B.budget[0].source)||'Bid form')+
       ', Automation Mechanical and Electrical tabs, split evenly across the cells of each type ('+NC.AOB+' AOB, '+NC.AIB+' AIB, '+NC.MIB+' MIB, '+NC.XIB+' XIB)'+
-      (cos.length?'; plus '+cos.length+' change-order line'+(cos.length>1?'s':''):'')+'. Material handling allowance ('+fmt(mhBud('mech'))+' h Mechanical, '+fmt(mhBud('ctrl'))+' h Controls) is taken out of those disciplines\' bid hours and earned by % of material received in Airtable (truck receiving). Not on this board: G&amp;Cs, BOT lift (BL202), active aisles, lighting and power drops.';
+      (cos.length?'; plus '+cos.length+' change-order line'+(cos.length>1?'s':''):'')+'. Material handling allowance ('+fmt(mhBud('mech'))+' h Mechanical, '+fmt(mhBud('ctrl'))+' h Controls) is taken out of those disciplines\' bid hours and earned by % of material received in Airtable (truck receiving). Not on this tab: G&amp;Cs, BOT lift (BL202, tracked on the map but not here), active aisles, lighting and power drops.';
     // bid lines for the selected cell
-    var t=sel.slice(0,3),h='<h3>'+esc(sel)+' · budget lines</h3><div class="hint">Each bid line\'s share for one cell ('+NC[t]+' '+t+' cells), plus any change orders for this cell.</div>';
+    var t=sel.slice(0,3),h='<h3>'+esc(sel)+' · budget lines</h3><div class="hint">'+(EXTRA.indexOf(sel)>-1?'Bot lift budget (2 &times; 120 SOW hours) is on the job budget page, not this tab.':'Each bid line\'s share for one cell ('+NC[t]+' '+t+' cells), plus any change orders for this cell.')+'</div>';
     DK.forEach(function(k){var L2=bidRows().filter(function(r){return r.disc===k&&(r.cell?r.cell===sel:r.cell_type===t);});if(!L2.length)return;
       h+='<details'+(k==='mech'?' open':'')+'><summary><span>'+DS[k]+'</span><span>'+fmt(budOf(sel,k))+' h</span></summary><table>'+
         L2.map(function(r){var nm=r.item==='VENDOR'?'PND cabling (vendor)':r.item;var v=r.cell?r.hours:r.hours/NC[t];
