@@ -177,6 +177,7 @@ function render(errMsg){
       '</div><div class="small">Projected margin '+money(w['Projected margin'])+(w['Projected margin %']!=null&&w['Projected margin %']!==''?' ('+pctTxt(w['Projected margin %'])+')':'')+' · Cash position '+money(w['Cash position'])+'</div></div>';});
   s+='</div>';
   s+=billingHtml(JOB);
+  s+=fcrHtml(JOB);
   // cost vs budget by category (above the hours table)
   var cats=[['Labor (payroll)','Budget - Labor',['Labor to date']],['Equipment','Budget - Equipment',['Equipment rentals to date','Equipment extra charges']],['Consumables used','Budget - Consumables',['Consumables used to date']],['Materials','Budget - Materials',['Materials to date']],['Other','Budget - Other',['Other to date']]];
   var cols=[p].concat(K);
@@ -214,6 +215,44 @@ function hoursHtml(job){
       '<div><span class="lbl">Time clock hours since start</span><b>'+hr(H.timeClock)+'</b><span class="small">All crews incl. management, since '+esc(H.start||'')+'</span></div>'+
       '<div><span class="lbl">Clock hours per earned hour</span><b class="'+(r==null?'':r>1.05?'down':'up')+'">'+(r==null?'–':r.toFixed(2))+'</b><span class="small">Under 1.00 = beating the SOW hours</span></div></div>';}
   s+='<div class="small">Bid hours for cell lines come from the BEAZ200 bid loaded on the Cells board (lift PND counts toward XIB). "More bid" = we planned more hours than the SOW pays for. Time clock hours include management and anyone the clock didn\'t tag to another project, so the ratio runs a little high.</div>';
+  return s+'</div>';
+}
+// ---------- FCRs (change orders) from the FCR Tracker, tagged by "Budget contract" ----------
+function fcrHtml(job){
+  var B=D.budget||{},F=(B.fcrs||[]).filter(function(x){return String(x.contract).indexOf(job+' - ')===0;});
+  var s='<div class="card"><div class="hrow"><h2>Change orders (FCRs)</h2><span class="small" style="font-size:13px">From the FCR Tracker · approved = Date closed / PO received</span></div>';
+  if(B.fcrErr)s+='<div class="warn">Couldn\'t read the FCR Tracker: '+esc(B.fcrErr)+'</div>';
+  if(!F.length)return s+'<div class="empty">No FCRs tagged to this job. Set "Budget contract" on the FCR Tracker to show them here.</div></div>';
+  function sum(a){return a.reduce(function(t,x){return t+(Number(x.value)||0);},0);}
+  function d10(v){return v?String(v).slice(0,10):'';}
+  function md(v){return v?new Date(d10(v)+'T12:00:00Z').toLocaleDateString([], {month:'numeric',day:'numeric',year:'2-digit',timeZone:'UTC'}):'–';}
+  var today=new Date().toISOString().slice(0,10);
+  function age(v){return v?Math.round((Date.parse(today)-Date.parse(d10(v)))/86400000):null;}
+  var pend=F.filter(function(x){return !x.closed;}),appr=F.filter(function(x){return x.closed;});
+  pend.forEach(function(x){x._wait=age(x.followup||x.generated);});
+  pend.sort(function(a,b){return (b._wait||0)-(a._wait||0);});
+  var old=pend.filter(function(x){return x._wait!=null&&x._wait>30;});
+  var byC={};pend.forEach(function(x){var c=String(x.contract).replace(/^.* - /,'');byC[c]=(byC[c]||0)+(Number(x.value)||0);});
+  s+='<div class="bk">'+
+    '<div><span class="lbl">Pending (no PO yet)</span><b style="color:#9A4208">'+money(sum(pend))+'</b><span class="small">'+pend.length+' FCR'+(pend.length===1?'':'s')+(Object.keys(byC).length>1?' · '+Object.keys(byC).map(function(c){return esc(c)+' '+money(byC[c]);}).join(' · '):'')+'</span></div>'+
+    '<div><span class="lbl">Approved</span><b class="up">'+money(sum(appr))+'</b><span class="small">'+appr.length+' FCR'+(appr.length===1?'':'s')+' · counted in the contract</span></div>'+
+    '<div><span class="lbl">Waiting over 30 days</span><b class="'+(old.length?'down':'')+'">'+old.length+'</b><span class="small">since the last follow-up, or since sent</span></div>'+
+    '</div>';
+  if(pend.length){
+    s+='<div class="tw"><table><thead><tr><th>FCR</th><th style="text-align:left">Contract</th><th style="text-align:left">Description</th><th>Value</th><th>Sent</th><th>Last follow-up</th><th>Waiting</th></tr></thead><tbody>';
+    pend.forEach(function(x){var dsc=String(x.desc||''),sh=dsc.length>60?dsc.slice(0,58)+'…':dsc;
+      s+='<tr><td style="font-weight:600">'+esc(x.number||'–')+'</td><td style="text-align:left;color:var(--ink2)">'+esc(String(x.contract).replace(/^.* - /,''))+'</td>'+
+        '<td style="text-align:left" title="'+esc(dsc)+'">'+esc(sh)+'</td><td style="font-weight:600">'+money(x.value)+'</td>'+
+        '<td>'+md(x.generated)+'</td><td>'+(x.followup?md(x.followup):'<span class="small">none</span>')+'</td>'+
+        '<td>'+(x._wait==null?'–':'<span class="pill '+(x._wait>30?'late':'coming')+'">'+x._wait+' days</span>')+'</td></tr>';});
+    s+='</tbody></table></div>';
+  }
+  if(appr.length){
+    s+='<details><summary>Approved FCRs ('+appr.length+')</summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>FCR</th><th style="text-align:left">Contract</th><th style="text-align:left">Description</th><th>Value</th><th>PO</th><th>Closed</th></tr></thead><tbody>';
+    appr.forEach(function(x){s+='<tr><td style="font-weight:600">'+esc(x.number||'–')+'</td><td style="text-align:left;color:var(--ink2)">'+esc(String(x.contract).replace(/^.* - /,''))+'</td><td style="text-align:left">'+esc(x.desc)+'</td><td>'+money(x.value)+'</td><td>'+esc(x.po||'–')+'</td><td>'+md(x.closed)+'</td></tr>';});
+    s+='</tbody></table></div></details>';
+  }
+  s+='<div class="small">Pending FCRs are not in the contract or billing figures until the Date closed / PO received is filled in on the FCR Tracker. Enter "Follow up sent" there to restart the waiting count.</div>';
   return s+'</div>';
 }
 function wire(){$('rf').onclick=load;$('so').onclick=function(){ls('ov_token',null);D=null;showLogin();};$('cp').onclick=pwForm;}
