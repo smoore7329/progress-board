@@ -172,6 +172,7 @@ function render(errMsg){
       bar('Progress (board)',done,done==null?'–':f1(done)+'%','#1F4FC4')+
       bar('Billed of contract',bp,bp==null?'–':f1(bp)+'%','#6B7686')+
       bar('Budget spent',sp,sp==null?'no budget yet':f1(sp)+'%',sp!=null&&done!=null&&sp>done+1?'#C2570C':'#1B7340')+
+      scopeHtml(v,w)+
       '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;font-size:13px">'+
       [['Contract',kc?money(kc):'–'],['Billed',money(w['Billed to date'])],['Paid',money(w['Paid to date'])],['Cost to date',money(w['Total cost to date'])]].map(function(a){return '<div><div class="small">'+a[0]+'</div><b style="font-size:15px">'+a[1]+'</b></div>';}).join('')+
       '</div><div class="small">Projected margin '+money(w['Projected margin'])+(w['Projected margin %']!=null&&w['Projected margin %']!==''?' ('+pctTxt(w['Projected margin %'])+')':'')+' · Cash position '+money(w['Cash position'])+'</div></div>';});
@@ -216,6 +217,13 @@ function hoursHtml(job){
       '<div><span class="lbl">Clock hours per earned hour</span><b class="'+(r==null?'':r>1.05?'down':'up')+'">'+(r==null?'–':r.toFixed(2))+'</b><span class="small">Under 1.00 = beating the SOW hours</span></div></div>';}
   s+='<div class="small">Bid hours for cell lines come from the BEAZ200 bid loaded on the Cells board (lift PND counts toward XIB). "More bid" = we planned more hours than the SOW pays for. Time clock hours include management and anyone the clock didn\'t tag to another project, so the ratio runs a little high.</div>';
   return s+'</div>';
+}
+// Electrical scopes tracked separately (power drops = electricians, cell wiring = controls); one contract %, split shown here
+function scopeHtml(pv,w){
+  if(!/electrical/i.test(String(w['Project']||'')))return '';
+  const site=String(pv['Time clock site']||'').toLowerCase(),S=(D.scopes||{})[site];if(!S)return '';
+  return '<div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line2);padding-top:8px"><div class="small" style="font-size:12.5px">Progress above is both scopes by bid hours. Tracked separately:</div>'+
+    [S.drops,S.wiring].map(x=>bar(esc(x.label)+' <span class="small">· '+esc(x.who)+' · '+Math.round(x.hrs).toLocaleString()+' bid h</span>',x.pct,f1(x.pct)+'%','#6B7686')).join('')+'</div>';
 }
 // ---------- FCRs (change orders) from the FCR Tracker, tagged by "Budget contract" ----------
 function fcrHtml(job){
