@@ -1047,9 +1047,14 @@ function renderHours(){
     const pct=c&&scope?(W[0]*c.s1+W[1]*c.s2+W[2]*c.s3)/scope:0;
     const drops=mh[b.drop_type]||0,prepA=allow[b.drop_type]||0,spent=drops+prepA,earned=b.budget*pct;
     return Object.assign({},b,{desc:DESC[b.drop_type]||b.description||'',scope,onBoard:!!c,pct,drops,prepA,spent,earned,ratio:spent>0?earned/spent:null});
-  }).sort((a,b)=>b.budget-a.budget);
-  const byType=Object.fromEntries(rows.map(r=>[r.drop_type,r]));
-  const tB=rows.reduce((s,r)=>s+r.budget,0),tE=rows.reduce((s,r)=>s+r.earned,0),tS=H.mh.reduce((s,m)=>s+(m.mh||0),0)+prepLogged;
+  });
+  // Adapter & Lift Cells packages (their own tab): bid hours, package %, crew hours logged on them
+  const AC=H.ac||null,acMh=AC?AC.pkgs.reduce((x,p)=>x+(p.mh||0),0):0;
+  if(AC)AC.pkgs.forEach(p=>{const pct=(p.pct||0)/100,mhp=p.mh||0;
+    rows.push({drop_type:p.label,description:'',desc:'Adapter & Lift Cells · '+p.grp,budget:p.bid,sow_qty:null,scope:1,onBoard:true,ac:true,pct,drops:mhp,prepA:0,spent:mhp,earned:p.bid*pct,ratio:mhp>0?p.bid*pct/mhp:null})});
+  rows.sort((a,b)=>b.budget-a.budget);
+  const byType=Object.fromEntries(rows.filter(r=>!r.ac).map(r=>[r.drop_type,r]));
+  const tB=rows.reduce((s,r)=>s+r.budget,0),tE=rows.reduce((s,r)=>s+r.earned,0),tS=H.mh.reduce((s,m)=>s+(m.mh||0),0)+prepLogged+acMh;
   const tR=tS>0?tE/tS:null,done=tB?tE/tB:0;
 
   document.getElementById('hv-lede').innerHTML='Electrical has earned <b>'+fmtH(tE)+'</b> of its <b>'+fmtH(tB)+'</b> budgeted hours and spent <b>'+fmtH(tS)+'</b> crew hours getting there'+(prepLogged?' (including '+fmtH(prepLogged)+' prep hours)':'')+'.';
@@ -1075,10 +1080,14 @@ function renderHours(){
   const weeks=[...new Set([...H.weekly.map(w=>w.wk),...H.clock.map(c=>c.wk)])].sort();
   let cE=0,cS=0;const E=[],Sp=[],boardWk={};
   const prepWk=PP?Object.fromEntries(PP.logged.map(w=>[w.wk,w.mh||0])):{};
-  if(PP)PP.logged.forEach(w=>{if(!weeks.includes(w.wk))weeks.push(w.wk)});weeks.sort();
+  if(PP)PP.logged.forEach(w=>{if(!weeks.includes(w.wk))weeks.push(w.wk)});
+  const acWk=AC?Object.fromEntries(AC.weekly.map(w=>[w.wk,w.mh||0])):{},acEw=AC?Object.fromEntries(AC.earnedWk.map(w=>[w.wk,w.earned||0])):{};
+  [...Object.keys(acWk),...Object.keys(acEw)].forEach(wk=>{if(!weeks.includes(wk))weeks.push(wk)});weeks.sort();
   weeks.forEach(wk=>{H.weekly.filter(x=>x.wk===wk).forEach(w=>{const b=byType[w.drop_type];cS+=w.mh||0;boardWk[wk]=(boardWk[wk]||0)+(w.mh||0);
     if(b&&b.scope)cE+=(b.budget/b.scope)*(W[0]*w.d1+W[1]*w.d2+W[2]*w.d3)});
     if(prepWk[wk]){cS+=prepWk[wk];boardWk[wk]=(boardWk[wk]||0)+prepWk[wk]}
+    if(acWk[wk]){cS+=acWk[wk];boardWk[wk]=(boardWk[wk]||0)+acWk[wk]}
+    if(acEw[wk])cE+=acEw[wk];
     E.push(Math.round(cE));Sp.push(Math.round(cS))});
   // Progress carried over from Master Power drops (before the board kept daily step moves) has no week; count it in the first week.
   const pre=Math.max(0,tE-cE);if(pre>=0.5&&E.length)for(let i=0;i<E.length;i++)E[i]+=Math.round(pre);
@@ -1148,7 +1157,7 @@ function renderHours(){
   if(clockTot-boardSince>40)flags.push('Since the time clock went live, ELEC punches total '+fmtH(clockTot)+' hours but the board has '+fmtH(boardSince)+'. The difference isn’t in the earned-vs-spent numbers above.');
   document.getElementById('hv-flags').innerHTML=flags.length?flags.map(f=>'<li>'+f+'</li>').join(''):'<li>Nothing to sort out.</li>';
 
-  document.getElementById('hv-method').textContent='Earned = budget hours × percent complete, where each drop counts '+Math.round(W[0]*100)+'% at conduit / pipe, '+Math.round((W[0]+W[1])*100)+'% at wire pulled and 100% at terminated. Spent = crew members × hours each, as logged on the board'+(PP?', plus prep hours (each drop type carries '+Math.round(PCT*1000)/10+'% of its drop hours since '+wkLabel(PP.start)+'; the rest is Prep ahead/over)':'')+'. Budget rows live in Supabase → Table Editor → el_budget. Updated '+new Date(H.fetchedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
+  document.getElementById('hv-method').textContent='Earned = budget hours × percent complete, where each drop counts '+Math.round(W[0]*100)+'% at conduit / pipe, '+Math.round((W[0]+W[1])*100)+'% at wire pulled and 100% at terminated. Spent = crew members × hours each, as logged on the board'+(AC?' (drops and the Adapter & Lift Cells tab; packages earn their bid hours × package %)':'')+(PP?', plus prep hours (each drop type carries '+Math.round(PCT*1000)/10+'% of its drop hours since '+wkLabel(PP.start)+'; the rest is Prep ahead/over)':'')+'. Budget rows live in Supabase → Table Editor → el_budget. Updated '+new Date(H.fetchedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
 }
 
 function drawBurn(labels,E,Sp,P,Ck){
