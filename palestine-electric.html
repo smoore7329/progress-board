@@ -259,6 +259,27 @@ body{margin:0}
 .hv-sub{display:flex;flex-wrap:wrap;gap:8px 28px;margin:2px 0 4px;font-size:13.5px;color:var(--muted)}
 .hv-sub b{font:700 20px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);margin-right:6px}
 .hv-sub small{display:block;font-size:12px}
+/* Adapter & Lift Cells tab */
+.acg{display:flex;flex-direction:column;gap:10px}
+.acg h2{margin:10px 0 0;font-size:16px}
+.acl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;align-items:start}
+.acp{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column}
+.acp.open{grid-column:1/-1;border-color:var(--grid)}
+.acp .ah{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit;width:100%}
+.acp .ah .nm{font-weight:700;font-size:14.5px}
+.acp .ah .mt{font-size:12px;color:var(--muted)}
+.acp .ah .pc{font:700 20px var(--mono);font-variant-numeric:tabular-nums;grid-row:1/3;grid-column:2;align-self:center}
+.acp .abar{height:6px;background:var(--hatch);margin:0 14px 10px;border-radius:3px}
+.acp .abar i{display:block;height:6px;border-radius:3px;background:var(--done)}
+.acp .abar i.full{background:var(--ok)}
+.acp .chs{display:flex;flex-wrap:wrap;gap:4px;padding:0 14px 11px}
+.acp .acch{font:600 11px var(--sans);padding:2px 7px;border-radius:10px;background:var(--hatch);color:var(--muted)}
+.acp .acch.on{background:var(--ok-soft);color:var(--ok)}.acp .acch.pt{background:var(--part-soft);color:var(--part)}
+.acp .ab{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px 22px}
+@media(max-width:900px){.acp .ab{grid-template-columns:1fr}}
+.acp .ab .col{display:flex;flex-direction:column;gap:8px}
+.acp .mk.on{border:2px solid #2C6B1C;background:color-mix(in srgb,#3E8E2A 16%,var(--panel))}
+.acmsg{min-height:0;margin:0}
 </style>
 </head>
 <body>
@@ -277,6 +298,7 @@ body{margin:0}
 
   <div class="tabs" role="tablist" aria-label="Board views">
     <button class="tab" type="button" role="tab" id="tab-btn-board" aria-controls="tab-board" aria-selected="true" data-tab="board">Board</button>
+    <button class="tab" type="button" role="tab" id="tab-btn-ac" aria-controls="tab-ac" aria-selected="false" data-tab="ac">Adapter &amp; Lift Cells</button>
     <button class="tab" type="button" role="tab" id="tab-btn-hours" aria-controls="tab-hours" aria-selected="false" data-tab="hours">Hours vs budget</button>
     <button class="tab" type="button" role="tab" id="tab-btn-ms" aria-controls="tab-ms" aria-selected="false" data-tab="ms">Milestones</button>
   </div>
@@ -305,6 +327,13 @@ body{margin:0}
     <span><i class="bay empty" style="display:inline-block;width:18px;height:14px;min-height:0;padding:0;border:0"></i>No drops on the print</span>
     <span>Each square is one drop, numbered along its letter row from line 6 eastward. Done = 65% × how far the pipe is along the run + 30% wire pulled + 5% terminated.</span>
   </div>
+  </div>
+
+  <div class="tabpane" id="tab-ac" role="tabpanel" aria-labelledby="tab-btn-ac" hidden>
+    <div class="kpis" id="ac-kpis"></div>
+    <p class="msg acmsg" id="ac-msg" role="status" aria-live="polite"></p>
+    <div class="acg" id="ac-list"></div>
+    <p class="msg">Adapter and lift cell electrical from the bid (Adapter / Lift Cell tab), one card per package. Tap a card to work it. Steps and weights: Cabinet set 10%, Tray / conduit 30% (in quarters), Cable pulled 35% (in quarters), Terminated 20%, Checkout 5%. Terminated needs the cable fully pulled; Checkout needs Terminated. Each save is copied to Smartsheet “Structure &amp; Phases Install and QC” (Electrical – Adapter &amp; Lift Cells rows: step boxes and EL %), and crew hours go to the Palestine Electrical Manhours Log as line “Adapter/LC”. Side 1 = East, Side 2 = West.</p>
   </div>
 
   <div class="tabpane" id="tab-ms" role="tabpanel" aria-labelledby="tab-btn-ms" hidden>
@@ -581,7 +610,7 @@ function renderTally(){
   el.innerHTML='<thead><tr><th>Drop</th><th>Description</th><th>Done / scope</th><th>By letter line</th><th class="n">MH '+dayWord()+'</th><th class="n">MH to date</th><th class="n">MH / drop</th></tr></thead><tbody>'+rows+'</tbody>'+
     '<tfoot><tr><td class="code">All</td><td class="desc">'+pct+'% complete</td><td><div class="pb"><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+r1(TD)+'/'+TS+'</span></div></td><td></td><td class="n">'+r1(TT)+'</td><td class="n">'+r1(TM)+'</td><td class="n">'+(TD?r1(TM/TD):'—')+'</td></tr></tfoot>';
 }
-function render(){const y=window.scrollY;renderStatus();renderKpis();renderGrid();renderSide();renderTally();if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}
+function render(){const y=window.scrollY;renderStatus();try{if(TAB==='ac')renderAc()}catch(e){if(!(e instanceof ReferenceError))console.error(e)}renderKpis();renderGrid();renderSide();renderTally();if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}
 document.getElementById('tally').addEventListener('click',e=>{const b=e.target.closest('[data-line]');if(!b)return;S.sel=b.dataset.line;S.open=null;S.msg='';render();document.getElementById('side').scrollIntoView({behavior:'smooth',block:'start'})});
 
 
@@ -605,7 +634,7 @@ async function api(action,extra){
   return body;
 }
 function apply(d){
-  S.sheet=d.types;
+  S.sheet=d.types;S.ac=Array.isArray(d.ac)?d.ac:[];
   // past man-hours per cell = all entries minus the day on screen
   S.rt={};TYPES.forEach(t=>{S.rt[t]={};LETTERS.forEach(l=>{const c=d.types[t].L[l];S.rt[t][l]=Math.max(0,(c.mhTotal||0)-(c.mh||0))})});
   if(Array.isArray(d.crewNames)&&d.crewNames.length)S.crewNames=d.crewNames;
@@ -613,7 +642,7 @@ function apply(d){
   S.stamp.a=Date.parse(d.fetchedAt)||Date.now();S.err.a=null;
   const wd=document.getElementById('wd');if(wd){wd.max=d.today;wd.value=d.date}
   reconcile(S.sheet);
-  if(typeof TAB!=='undefined'&&TAB==='ms')renderMs();
+  try{if(TAB==='ms')renderMs()}catch(e){}
 }
 const dayWord=()=>(!S.date||S.date===S.today)?'today':new Date(S.date+'T12:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
 
@@ -675,7 +704,7 @@ async function load(){
   }
   loading=false;render();loadPrep();
 }
-setInterval(()=>{if(document.visibilityState==='visible'&&!S.busy&&!S.open&&!stepsPending)load()},60000);
+setInterval(()=>{if(document.visibilityState==='visible'&&!S.busy&&!S.open&&!stepsPending&&!acPending)load()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!S.open&&!stepsPending)load()});
 document.getElementById('refresh').addEventListener('click',()=>{S.msg='';load();if(TAB==='hours')loadHours();if(TAB==='ms')loadMs()});
 document.getElementById('banner').addEventListener('click',async e=>{if(!e.target.closest('[data-act="resync"]')||S.busy)return;
@@ -812,6 +841,79 @@ document.getElementById('prep-list').addEventListener('click',async e=>{const b=
   PREP.busy=false;renderPrep();renderKpis();if(H)loadHours();
 });
 
+// ---------- Adapter & Lift Cells tab ----------
+// Packages from the electrical bid's Adapter / Lift Cell tab (Supabase ac_pkgs; rows on Smartsheet Structure & Phases).
+// Steps: cabinet set, tray / conduit (quarters), cable pulled (quarters), terminated, checkout.
+const AC_STEPS=[['cab','Cabinet set',10,0],['tray','Tray / conduit',30,1],['cable','Cable pulled',35,1],['term','Terminated',20,0],['chk','Checkout',5,0]];
+const acVal=(g,k)=>k==='tray'?g.qt:k==='cable'?g.qc:(g[k]?1:0);
+let acQueue=Promise.resolve(),acPending=0;
+function acChip(g,k,lab){const v=acVal(g,k),q=k==='tray'||k==='cable';
+  return '<span class="acch'+(q?(v>=4?' on':v>0?' pt':''):(v?' on':''))+'">'+lab+(q&&v>0&&v<4?' '+v*25+'%':'')+'</span>'}
+function acCard(g){
+  const open=S.acOpen===g.row,p=g.pct,dis=S.busy?' disabled':'';
+  let h='<article class="acp'+(open?' open':'')+'"><button type="button" class="ah" data-acopen="'+g.row+'" aria-expanded="'+open+'"><span class="nm">'+esc(g.label)+'</span><span class="pc">'+p.toFixed(1)+'%</span>'+
+    '<span class="mt">'+esc(g.milestone||'')+' · '+fmt(g.bid)+' bid h'+(g.mhTotal?' · '+r1(g.mhTotal)+' MH logged':'')+'</span></button>'+
+    '<div class="abar"><i class="'+(p>=99.95?'full':'')+'" style="width:'+Math.min(100,p)+'%"></i></div>';
+  if(!open)return h+'<div class="chs">'+AC_STEPS.map(s=>acChip(g,s[0],s[1])).join('')+(g.mh?'<span class="acch pt">'+r1(g.mh)+' MH '+esc(dayWord())+'</span>':'')+'</div></article>';
+  h+='<div class="ab"><div class="col">';
+  AC_STEPS.forEach(([k,lab,w,q])=>{
+    const v=acVal(g,k);
+    if(q){
+      const lock=k==='cable'&&g.term;
+      h+='<div class="srow"><i class="sq'+(v>=4?' st3':v>0?' st1':'')+'"></i><span class="sn">'+lab+' <span>+'+w+'% × how far along</span></span></div><div class="qbs">'+
+        [0,1,2,3,4].map(n=>'<button type="button" class="qb'+(v===n?' on':'')+'" data-acs="'+k+'" data-q="'+n+'" data-row="'+g.row+'"'+((lock&&n<4)||S.busy?' disabled':'')+(lock&&n<4?' title="Take Terminated off first"':'')+'><b>'+(n===4?'Done':n*25+'%')+'</b>'+(n===0?'not started':n===4?'complete':'along')+'</button>').join('')+'</div>';
+    }else{
+      const need=k==='term'&&!v&&g.qc<4?'Needs the cable fully pulled':k==='chk'&&!v&&!g.term?'Needs Terminated':k==='term'&&v&&g.chk?'Take Checkout off first':'';
+      h+='<div class="mks"><button type="button" class="mk'+(v?' on':'')+'" data-acs="'+k+'" data-on="'+(v?0:1)+'" data-row="'+g.row+'"'+(need||S.busy?' disabled':'')+(need?' title="'+need+'"':'')+'><i class="sq'+(v?' st3':'')+'"></i>'+(v?lab+' ✓ <span class="msg">tap to take off</span>':lab+' <span class="msg">+'+w+'%</span>')+'</button></div>';
+      if(need&&!v)h+='<div class="msg">'+need+'.</div>';
+    }
+  });
+  h+='</div><div class="col"><div class="lab">Crew &amp; hours</div>'+crewBlock(g,g.label,'adapter / lift cells',S.crewNames||[])+
+    (g.by?'<div class="msg">Last change by '+esc(g.by)+(g.at?' · '+new Date(g.at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+'</div>':'')+'</div></div>';
+  return h+'</article>';
+}
+function renderAc(){
+  const list=document.getElementById('ac-list'),k=document.getElementById('ac-kpis'),m=document.getElementById('ac-msg');
+  if(!list)return;
+  const A=S.ac||[];
+  if(!A.length){list.innerHTML='<p class="msg">'+(S.sheet?'No packages yet.':'Loading…')+'</p>';k.innerHTML='';return}
+  const bid=A.reduce((a,g)=>a+g.bid,0),earned=A.reduce((a,g)=>a+g.bid*g.pct/100,0),mh=A.reduce((a,g)=>a+g.mhTotal,0),day=A.reduce((a,g)=>a+g.mh,0);
+  k.innerHTML=[['Adapter &amp; lift cells complete',(bid?earned/bid*100:0).toFixed(1)+'%','weighted by bid hours'],['Earned hours',fmt(earned),'of '+fmt(bid)+' bid hours'],
+    ['MH logged to date',fmt(mh),r1(day)+' MH '+esc(dayWord())],['Earned per MH',mh?(earned/mh).toFixed(2):'–','above 1.00 = beating the bid']]
+    .map(x=>'<div class="kpi"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="s">'+x[2]+'</div></div>').join('');
+  m.textContent=S.msg||'';m.className='msg acmsg'+(S.msgBad?' bad':'');
+  const groups=[];A.forEach(g=>{let x=groups.find(y=>y.n===g.grp);if(!x)groups.push(x={n:g.grp,l:[]});x.l.push(g)});
+  list.innerHTML=groups.map(x=>{const b=x.l.reduce((a,g)=>a+g.bid,0),e=x.l.reduce((a,g)=>a+g.bid*g.pct/100,0);
+    return '<h2>'+esc(x.n)+' <span class="msg">'+(b?(e/b*100).toFixed(1):'0.0')+'% · '+fmt(b)+' bid h</span></h2><div class="acl">'+x.l.map(acCard).join('')+'</div>'}).join('');
+}
+function acStep(row,what,val){
+  const g=(S.ac||[]).find(x=>x.row===row);if(!g)return;
+  const old=Object.assign({},g);
+  if(what==='tray')g.qt=val;else if(what==='cable')g.qc=val;else g[what]=!!val;
+  g.pct=Math.round((10*(g.cab?1:0)+30*g.qt/4+35*g.qc/4+20*(g.term?1:0)+5*(g.chk?1:0))*100)/100;
+  acPending++;S.msg='Saving…';S.msgBad=false;renderAc();
+  const payload={row,what};if(what==='tray'||what==='cable')payload.q=val;else payload.on=!!val;
+  acQueue=acQueue.then(async()=>{
+    try{const r=await api('ac_step',payload);acPending--;if(!acPending){apply(r.data);S.msg=r.result.label+': '+(AC_STEPS.find(s=>s[0]===what)||[0,what])[1]+(what==='tray'||what==='cable'?' '+(val===4?'complete':val*25+'%'):(val?' done':' taken off'))+'. Package now '+r.result.pct.toFixed(1)+'%. Saved.';S.msgBad=false}}
+    catch(e){acPending--;S.msgBad=true;Object.assign(g,old);
+      if(e.code==='wrong_code'){CODE='';store.del(CODE_KEY);showGate('The crew code changed. Enter the new one.');S.msg='Not saved.'}
+      else S.msg=e instanceof TypeError?'Lost connection while saving. The board is reloading to show what was saved.':'Not saved: '+e.message;
+      if(!acPending){const m=S.msg;await load();S.msg=m;S.msgBad=true}}
+    renderAc();
+  });
+}
+document.getElementById('ac-list').addEventListener('click',e=>{
+  const o=e.target.closest('[data-acopen]');
+  if(o){const r=o.dataset.acopen;S.acOpen=S.acOpen===r?null:r;if(S.open&&!(S.ac||[]).some(g=>g.label===S.open&&g.row===S.acOpen))S.open=null;S.msg='';renderAc();return}
+  const b=e.target.closest('[data-acs]');
+  if(b){if(S.busy||b.disabled)return;const k=b.dataset.acs;acStep(b.dataset.row,k,k==='tray'||k==='cable'?+b.dataset.q:b.dataset.on==='1');return}
+  const c=e.target.closest('[data-act]');if(!c||!S.sheet||S.busy)return;
+  const t=c.dataset.t||S.open,g=(S.ac||[]).find(x=>x.label===t);if(!g)return;
+  crewAct(c.dataset.act,c,t,g,{row:g.row},'adapter / lift cells');
+});
+document.getElementById('ac-list').addEventListener('input',e=>{const i=e.target;if(!i.id||i.id.indexOf('hrs-')!==0||!S.draft)return;
+  S.draft.hrs=num(i.value);const b=document.getElementById('gadd-'+i.id.slice(4));if(b)b.textContent=addLabel((S.draft.crew||[]).length,S.draft.hrs)});
+
 // ---------- Hours vs budget tab ----------
 // Budget from el_budget (the SOW), progress and crew hours from this board, raw ELEC punches from the time clock.
 // Budget rows: Supabase → Table Editor → el_budget. Planned line: start/finish dates in el_plan.
@@ -822,14 +924,15 @@ const tone=x=>x==null?'':x>=1?'good':x>=0.9?'warn':'bad';
 const toneTxt=x=>x==null?'':x>=1?'tg-ok':x>=0.9?'tg-warn':'tg-bad';
 const wkLabel=wk=>new Date(wk+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 
-const TABS=['board','ms','hours'];
+const TABS=['board','ac','ms','hours'];
 function setTab(t){
   TAB=t;
   TABS.forEach(x=>{document.getElementById('tab-'+x).hidden=t!==x;document.getElementById('tab-btn-'+x).setAttribute('aria-selected',String(t===x))});
-  document.querySelector('.wdl').hidden=t!=='board';
+  document.querySelector('.wdl').hidden=t!=='board'&&t!=='ac';
   try{history.replaceState(null,'',t==='board'?location.pathname+location.search:'#'+t)}catch(e){}
   if(t==='hours'){if(H)renderHours();loadHours()}
   if(t==='ms'){renderMs();loadMs()}
+  if(t==='ac')renderAc();
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==TAB)setTab(b.dataset.tab)});
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const i=TABS.indexOf(TAB),n=TABS[(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length];setTab(n);document.getElementById('tab-btn-'+n).focus()});
@@ -843,7 +946,7 @@ async function loadMs(){
   const msg=document.getElementById('ms-msg');
   if(!MS)msg.textContent='Loading milestones…';
   try{
-    const res=await fetch(CONFIG.restUrl+'/el_milestones?site_key=eq.palestine&order=sort&select=sort,name,zones,note,feeds',{headers:{apikey:CONFIG.key}});
+    const res=await fetch(CONFIG.restUrl+'/el_milestones?site_key=eq.palestine&order=sort&select=sort,name,zones,note,feeds,pkgs,drop_hrs',{headers:{apikey:CONFIG.key}});
     if(!res.ok)throw new Error('The milestone list returned '+res.status+'.');
     MS=await res.json();msg.textContent='';msg.className='msg';
   }catch(e){msg.textContent=e instanceof TypeError?'Can’t reach the milestone list. Check the connection and tap Refresh.':e.message;msg.className='msg bad'}
@@ -863,6 +966,25 @@ function renderMs(){
   list.innerHTML=MS.map(m=>{
     const feeds=Array.isArray(m.feeds)?m.feeds:[];
     const meta=m.zones?('Zone'+(/[-,]/.test(m.zones)?'s ':' ')+esc(m.zones)):'';
+    const pk=Array.isArray(m.pkgs)?m.pkgs:[];
+    if(pk.length){ // fed by Adapter & Lift Cells packages (and its drops, if any), weighted by bid hours
+      fed++;
+      const rowsD=feeds.map(f=>Object.assign({f},feedNums(f))),dn=rowsD.reduce((a,r)=>a+r.n,0),de=rowsD.reduce((a,r)=>a+r.cr,0);
+      const dh=feeds.length?Number(m.drop_hrs)||0:0,dp=dn?de/dn*100:0;
+      const rowsP=pk.map(x=>{const g=(S.ac||[]).find(a=>a.row===String(x.row_id));return {lab:g?g.label:'(package)',h:Number(x.hrs)||0,p:g?g.pct:0}});
+      const H=dh+rowsP.reduce((a,r)=>a+r.h,0),p=H?(dp*dh+rowsP.reduce((a,r)=>a+r.p*r.h,0))/H:0;
+      if(p>=99.95)full++;else if(p>=50)half++;
+      const flag=p>=99.95?'<span class="flag f">Ready for final invoice</span>':p>=50?'<span class="flag h">Ready for 50% invoice</span>':p>0?'<span class="flag ip">In progress</span>':'<span class="flag ns">Not started</span>';
+      const cls=p>=99.95?'full':p>=50?'half':'';
+      return '<article class="ms"><div><div class="nm">'+esc(m.name)+'</div><div class="meta">'+(meta?meta+' · ':'')+'Adapter &amp; Lift Cells'+(feeds.length?' + drops':'')+' · '+fmt(H)+' bid h</div>'+
+        '<div class="chips">'+rowsP.map(r=>'<span class="chip">'+esc(r.lab)+'</span>').join('')+feeds.map(f=>'<span class="chip">'+esc(f.label||f.type)+'</span>').join('')+'</div></div>'+
+        '<div class="msbar"><div class="mstrk"><i class="'+cls+'" style="width:'+Math.min(100,p).toFixed(1)+'%"></i><span class="msmk" title="50% invoice"></span></div><div class="mstrk-l"><span>0</span><span>50% invoice</span><span>100</span></div></div>'+
+        '<div class="pc">'+p.toFixed(1)+'%</div><div class="st">'+flag+'</div>'+
+        '<details><summary>Where the % comes from</summary><table><tr><th>Part</th><th>Bid hours</th><th>%</th></tr>'+
+        rowsP.map(r=>'<tr><td>'+esc(r.lab)+'</td><td class="n">'+fmt(r.h)+'</td><td class="n">'+r.p.toFixed(1)+'%</td></tr>').join('')+
+        (feeds.length?'<tr><td>Power drops ('+feeds.map(f=>esc(f.label||f.type)).join(', ')+')</td><td class="n">'+fmt(dh)+'</td><td class="n">'+dp.toFixed(1)+'%</td></tr>':'')+
+        '<tr><td><b>Weighted by bid hours</b></td><td class="n"><b>'+fmt(H)+'</b></td><td class="n"><b>'+p.toFixed(1)+'%</b></td></tr></table></details></article>';
+    }
     if(!feeds.length)return '<article class="ms off"><div><div class="nm">'+esc(m.name)+'</div>'+(meta?'<div class="meta">'+meta+'</div>':'')+
       '<div class="chips"><span class="chip none">'+esc(m.note||'No drops assigned yet')+'</span></div></div><div class="msbar"></div><div class="pc" style="color:var(--muted)">–</div></article>';
     fed++;
@@ -1046,7 +1168,7 @@ function drawBurn(labels,E,Sp,P,Ck){
 
 render();
 load();
-if(location.hash==='#hours')setTab('hours');else if(location.hash==='#ms')setTab('ms');
+if(location.hash==='#hours')setTab('hours');else if(location.hash==='#ms')setTab('ms');else if(location.hash==='#ac')setTab('ac');
 })();
 </script>
 </body>
