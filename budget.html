@@ -228,7 +228,7 @@ function scopeHtml(pv,w){
 // ---------- FCRs (change orders) from the FCR Tracker, tagged by "Budget contract" ----------
 function fcrHtml(job){
   var B=D.budget||{},F=(B.fcrs||[]).filter(function(x){return String(x.contract).indexOf(job+' - ')===0;});
-  var s='<div class="card"><div class="hrow"><h2>Change orders (FCRs)</h2><span class="small" style="font-size:13px">From the FCR Tracker · approved = Date closed / PO received</span></div>';
+  var s='<div class="card"><div class="hrow"><h2>Change orders (FCRs)</h2><span class="small" style="font-size:13px">From the FCR Tracker · Pending PO → Approved (PO received) → Invoiced → Paid</span></div>';
   if(B.fcrErr)s+='<div class="warn">Couldn\'t read the FCR Tracker: '+esc(B.fcrErr)+'</div>';
   if(!F.length)return s+'<div class="empty">No FCRs tagged to this job. Set "Budget contract" on the FCR Tracker to show them here.</div></div>';
   function sum(a){return a.reduce(function(t,x){return t+(Number(x.value)||0);},0);}
@@ -236,31 +236,43 @@ function fcrHtml(job){
   function md(v){return v?new Date(d10(v)+'T12:00:00Z').toLocaleDateString([], {month:'numeric',day:'numeric',year:'2-digit',timeZone:'UTC'}):'–';}
   var today=new Date().toISOString().slice(0,10);
   function age(v){return v?Math.round((Date.parse(today)-Date.parse(d10(v)))/86400000):null;}
-  var pend=F.filter(function(x){return !x.closed;}),appr=F.filter(function(x){return x.closed;});
-  pend.forEach(function(x){x._wait=age(x.followup||x.generated);});
-  pend.sort(function(a,b){return (b._wait||0)-(a._wait||0);});
-  var old=pend.filter(function(x){return x._wait!=null&&x._wait>30;});
+  function n(a){return a.length+' FCR'+(a.length===1?'':'s');}
+  // stage of each FCR, from the dates on the tracker (a later date counts even if an earlier one was skipped)
+  F.forEach(function(x){
+    if(x.paid){x._st='paid';x._wait=null;}
+    else if(x.invoiced){x._st='inv';x._wait=age(x.invoiced);}
+    else if(x.closed){x._st='appr';x._wait=age(x.closed);}
+    else{x._st='pend';x._wait=age(x.followup||x.generated);}
+  });
+  var ORD={pend:0,appr:1,inv:2,paid:3};
+  var pend=F.filter(function(x){return x._st==='pend';}),appr=F.filter(function(x){return x._st==='appr';}),
+      inv=F.filter(function(x){return x._st==='inv';}),paid=F.filter(function(x){return x._st==='paid';});
   var byC={};pend.forEach(function(x){var c=String(x.contract).replace(/^.* - /,'');byC[c]=(byC[c]||0)+(Number(x.value)||0);});
   s+='<div class="bk">'+
-    '<div><span class="lbl">Pending (no PO yet)</span><b style="color:#9A4208">'+money(sum(pend))+'</b><span class="small">'+pend.length+' FCR'+(pend.length===1?'':'s')+(Object.keys(byC).length>1?' · '+Object.keys(byC).map(function(c){return esc(c)+' '+money(byC[c]);}).join(' · '):'')+'</span></div>'+
-    '<div><span class="lbl">Approved</span><b class="up">'+money(sum(appr))+'</b><span class="small">'+appr.length+' FCR'+(appr.length===1?'':'s')+' · counted in the contract</span></div>'+
-    '<div><span class="lbl">Waiting over 30 days</span><b class="'+(old.length?'down':'')+'">'+old.length+'</b><span class="small">since the last follow-up, or since sent</span></div>'+
+    '<div><span class="lbl">Pending PO</span><b style="color:#9A4208">'+money(sum(pend))+'</b><span class="small">'+n(pend)+(Object.keys(byC).length>1?' · '+Object.keys(byC).map(function(c){return esc(c)+' '+money(byC[c]);}).join(' · '):'')+'</span></div>'+
+    '<div><span class="lbl">Approved, not invoiced</span><b>'+money(sum(appr))+'</b><span class="small">'+n(appr)+' · ready to bill</span></div>'+
+    '<div><span class="lbl">Invoiced, not paid</span><b>'+money(sum(inv))+'</b><span class="small">'+n(inv)+' · in Outstanding</span></div>'+
+    '<div><span class="lbl">Paid</span><b class="up">'+money(sum(paid))+'</b><span class="small">'+n(paid)+'</span></div>'+
     '</div>';
-  if(pend.length){
-    s+='<div class="tw"><table><thead><tr><th>FCR</th><th style="text-align:left">Contract</th><th style="text-align:left">Description</th><th>Value</th><th>Sent</th><th>Last follow-up</th><th>Waiting</th></tr></thead><tbody>';
-    pend.forEach(function(x){var dsc=String(x.desc||''),sh=dsc.length>60?dsc.slice(0,58)+'…':dsc;
+  var open=F.filter(function(x){return x._st!=='paid';}).sort(function(a,b){return ORD[a._st]-ORD[b._st]||(b._wait||0)-(a._wait||0);});
+  var PILL={pend:['coming','Pending PO'],appr:['ready','Approved · bill it'],inv:['invoiced','Invoiced']};
+  if(open.length){
+    s+='<div class="tw"><table><thead><tr><th>FCR</th><th style="text-align:left">Contract</th><th style="text-align:left">Description</th><th>Value</th><th>Stage</th><th>Since</th><th>Waiting</th></tr></thead><tbody>';
+    open.forEach(function(x){var dsc=String(x.desc||''),sh=dsc.length>60?dsc.slice(0,58)+'…':dsc,pl=PILL[x._st];
+      var since=x._st==='pend'?(x.followup?'follow-up '+md(x.followup):'sent '+md(x.generated)):x._st==='appr'?'PO '+md(x.closed)+(x.po?' · '+esc(x.po):''):'inv. '+md(x.invoiced)+(x.invoice?' · '+esc(x.invoice):'');
+      var late=x._wait!=null&&x._wait>30;
       s+='<tr><td style="font-weight:600">'+esc(x.number||'–')+'</td><td style="text-align:left;color:var(--ink2)">'+esc(String(x.contract).replace(/^.* - /,''))+'</td>'+
         '<td style="text-align:left" title="'+esc(dsc)+'">'+esc(sh)+'</td><td style="font-weight:600">'+money(x.value)+'</td>'+
-        '<td>'+md(x.generated)+'</td><td>'+(x.followup?md(x.followup):'<span class="small">none</span>')+'</td>'+
-        '<td>'+(x._wait==null?'–':'<span class="pill '+(x._wait>30?'late':'coming')+'">'+x._wait+' days</span>')+'</td></tr>';});
+        '<td><span class="pill '+pl[0]+'">'+pl[1]+'</span></td><td class="small">'+since+'</td>'+
+        '<td>'+(x._wait==null?'–':'<span class="'+(late?'down':'')+'" style="font-weight:600">'+x._wait+' days</span>')+'</td></tr>';});
     s+='</tbody></table></div>';
   }
-  if(appr.length){
-    s+='<details><summary>Approved FCRs ('+appr.length+')</summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>FCR</th><th style="text-align:left">Contract</th><th style="text-align:left">Description</th><th>Value</th><th>PO</th><th>Closed</th></tr></thead><tbody>';
-    appr.forEach(function(x){s+='<tr><td style="font-weight:600">'+esc(x.number||'–')+'</td><td style="text-align:left;color:var(--ink2)">'+esc(String(x.contract).replace(/^.* - /,''))+'</td><td style="text-align:left">'+esc(x.desc)+'</td><td>'+money(x.value)+'</td><td>'+esc(x.po||'–')+'</td><td>'+md(x.closed)+'</td></tr>';});
+  if(paid.length){
+    s+='<details><summary>Paid FCRs ('+paid.length+')</summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>FCR</th><th style="text-align:left">Contract</th><th style="text-align:left">Description</th><th>Value</th><th>PO</th><th>Invoice</th><th>Paid</th></tr></thead><tbody>';
+    paid.forEach(function(x){s+='<tr><td style="font-weight:600">'+esc(x.number||'–')+'</td><td style="text-align:left;color:var(--ink2)">'+esc(String(x.contract).replace(/^.* - /,''))+'</td><td style="text-align:left">'+esc(x.desc)+'</td><td>'+money(x.value)+'</td><td>'+esc(x.po||'–')+'</td><td>'+esc(x.invoice||'–')+(x.invoiced?' · '+md(x.invoiced):'')+'</td><td>'+md(x.paid)+'</td></tr>';});
     s+='</tbody></table></div></details>';
   }
-  s+='<div class="small">Pending FCRs are not in the contract or billing figures until the Date closed / PO received is filled in on the FCR Tracker. Enter "Follow up sent" there to restart the waiting count.</div>';
+  s+='<div class="small">Approved FCRs (Date closed / PO received filled in) are added to the contract. Invoiced and paid FCRs are added to Billed and Paid to date on the Project Summary, alongside milestones. Waiting counts from the last follow-up or sent date (pending), the PO date (approved) or the invoice date (invoiced). Enter "Follow up sent" on the tracker to restart a pending count.</div>';
   return s+'</div>';
 }
 function wire(){$('rf').onclick=load;$('so').onclick=function(){ls('ov_token',null);D=null;showLogin();};$('cp').onclick=pwForm;}
