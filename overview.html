@@ -152,6 +152,7 @@ var PN={1:['Today','Yesterday','day'],7:['Last 7 days','Prior 7 days','7 days'],
 function render(errMsg){
   var act=D.boards.filter(function(b){return b.status==='active';}), fin=D.boards.filter(function(b){return b.status!=='active';});
   var P=PN[period]||PN[7];
+  var wait=act.filter(function(b){return b.waits;});act=act.filter(function(b){return !b.waits;}); // on the list, not started
   var stat=act.map(function(b){var z=b.today,a=dAdd(z,-period),aa=dAdd(z,-2*period);
     var g=gain(b,a,z),pg=gain(b,aa,a),mh=mhBetween(b,a,z),pmh=mhBetween(b,aa,a);
     return {b:b,pct:b.days.length?b.days[b.days.length-1].pct:0,g:g,pg:pg,mh:mh,per:mh?g/mh*100:null,pper:pmh?pg/pmh*100:null,idle:workdaysSince(b),act:activity(b)};});
@@ -181,9 +182,9 @@ function render(errMsg){
     '</div>';
 
   // board cards by column
-  var ncol=Math.max(1,Math.max.apply(null,act.map(function(b){return b.col||1;}).concat([1])));
+  var ncol=Math.max(1,Math.max.apply(null,act.concat(wait).map(function(b){return b.col||1;}).concat([1])));
   s+='<div class="cols" style="--ncol:'+ncol+'">';
-  for(var c=1;c<=ncol;c++){s+='<div class="col">';stat.filter(function(x){return (x.b.col||1)===c;}).forEach(function(x){s+=cardHtml(x,P);});s+='</div>';}
+  for(var c=1;c<=ncol;c++){s+='<div class="col">';stat.filter(function(x){return (x.b.col||1)===c;}).forEach(function(x){s+=cardHtml(x,P);});wait.filter(function(b){return (b.col||1)===c;}).forEach(function(b){s+=waitHtml(b);});s+='</div>';}
   s+='</div>';
 
   s+=jobsHtml();
@@ -197,6 +198,7 @@ function render(errMsg){
   $('rf').onclick=load; $('so').onclick=function(){ls('ov_token',null);D=null;showLogin();}; $('cp').onclick=pwForm;
 }
 
+function waitHtml(b){return '<a class="card bc" href="'+esc(b.url)+'" target="_blank" rel="noopener"><div class="bh"><div><div class="bn">'+esc(b.name)+'</div><div class="small" style="font-size:13px">'+esc(b.descr||'')+'</div></div><span class="open">Open board →</span></div><div style="font-size:18px;font-weight:700">'+esc(b.waits)+'</div><div class="small" style="font-size:13px">Not counted in the average until it starts</div></a>';}
 function cardHtml(x,P){
   var b=x.b,last=b.days[b.days.length-1],steps=(last&&last.steps)||[];
   var h='<a class="card bc" href="'+esc(b.url)+'" target="_blank" rel="noopener">'+
