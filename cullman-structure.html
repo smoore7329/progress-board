@@ -946,6 +946,13 @@ class NetErr extends Error{constructor(s,c,m){super(m);this.status=s;this.code=c
 async function call(b){let r;const t=new AbortController,h=setTimeout(()=>t.abort(),25000);
   try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:NETW.code,name:who,...b}),signal:t.signal})}catch(e){throw new NetErr(0,'offline','No connection')}finally{clearTimeout(h)}
   const j=await r.json().catch(()=>null);if(!r.ok||!j)throw new NetErr(r.status,j?.error||'server',j?.message||'The server did not answer.');return j}
+// The overview page shows this board's percent. Only the page can work it out (it needs the piece counts), so after each save or
+// full load it sends its daily gains to the server, for the revision it is showing. Five groups, each a share of the whole job.
+const OVG=['Aisles','Decks','Lift cells','Access','Mezz, platforms'],ovg=p=>p.sep?4:p.name.startsWith('Lift')?2:p.kind==='pa'||p.id==='PRA002S'?0:/^(TDK|DDK)/.test(p.id)?1:3;
+function report(){if(!API||NETW.rep===NETW.rev)return;clearTimeout(NETW.rt);NETW.rt=setTimeout(async()=>{
+  if(NETW.busy||NETW.q.length||NETW.gap||NETW.rep===NETW.rev)return;
+  const r=x=>Math.round(x*1e7)/1e7,D={},of=[0,0,0,0,0];PK.forEach(p=>of[ovg(p)]+=p.share);S.log.forEach(e=>{const p=pkBy[e.p];if(p.share)(D[e.d||'']??=[0,0,0,0,0])[ovg(p)]+=e.v*p.share});
+  const rev=NETW.rev;try{const j=await call({action:'report',rev,rep:{groups:OVG,of:of.map(r),days:Object.keys(D).sort().map(d=>[d,...D[d].map(r)]),pct:r(jobPct())}});if(j.ok)NETW.rep=rev}catch(e){}},1500)}
 function push(o){o.by=who;NETW.q.push(o);qstore();pump()}
 async function pump(){if(NETW.busy||!NETW.q.length||!NETW.code)return;NETW.busy=true;chrome();
   while(NETW.q.length){const o=NETW.q[0];
@@ -953,12 +960,12 @@ async function pump(){if(NETW.busy||!NETW.q.length||!NETW.code)return;NETW.busy=
     catch(e){if(e.code==='wrong_code'){NETW.busy=false;signForm(e.message);return}
       if(!e.status||e.status>=500){NETW.off=true;NETW.busy=false;chrome();clearTimeout(NETW.t);NETW.t=setTimeout(pump,8000);return}
       NETW.q.shift();qstore();NETW.gap=true;NETW.msg='Not saved: '+e.message}}
-  NETW.busy=false;chrome();if(NETW.gap)load(true)}
+  NETW.busy=false;chrome();if(NETW.gap)load(true);else report()}
 function take(j){NETW.rev=j.rev;NETW.role=j.role;NETW.gap=false;if(j.same)return false;
   const q=JSON.stringify([j.qty||null,j.cfg||null]);if(q!==NETW.qv){NETW.qv=q;if(j.cfg)setCfg(j.cfg);const r=j.qty?readQty(j.qty.text,j.qty.name):null;build(r&&!r.err.length?r:BUILTIN)}
   M={};for(const [k,lo,hi,a,b,by] of j.marks)(M[k]??=[]).push([lo,hi,a,b,by]);for(const k in M)M[k].sort((x,y)=>x[0]-y[0]);
   for(const f of FL)S[f]={};for(const [k,v] of j.flags){const i=k.indexOf('|');S[k.slice(0,i)][k.slice(i+1)]=v}
-  Object.assign(S.wk,j.weeks||{});Object.assign(S.set,j.set||{});F0=flags();S.saves=j.saves;S.clk=j.clock||[];setViews();T=tally();relog();return true}
+  Object.assign(S.wk,j.weeks||{});Object.assign(S.set,j.set||{});F0=flags();S.saves=j.saves;S.clk=j.clock||[];setViews();T=tally();relog();NETW.rep=j.rep??NETW.rep;report();return true}
 async function load(force){if(NETW.busy||NETW.q.length||!NETW.code)return;
   try{if(Date.now()-(NETW.at||0)>18e5)force=true;const j=await call({action:'read',rev:force?-1:NETW.rev});if(!j.same)NETW.at=Date.now();NETW.off=false;if(NETW.q.length)return;const ch=take(j);const a=document.activeElement;if(ch&&!(a&&/^(INPUT|SELECT)$/.test(a.tagName)&&$('x').contains(a))){const y=scrollY;redraw();scrollTo(0,y)}else chrome()}
   catch(e){if(e.code==='wrong_code')return signForm(e.message);NETW.off=true;chrome()}}
