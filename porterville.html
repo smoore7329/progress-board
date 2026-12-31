@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Porterville Electrical Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Porterville: aisle bays, cells and IDFs in their print bays (drawing 250-03304 Rev B, circuited). */
+:root{
+  --bg:#F2F3F0; --panel:#FFFFFF; --ink:#1B1F23; --muted:#59606A; --line:#D9DCD5; --grid:#1B1F23;
+  --hatch:#E8EAE5; --done:#1F6FB2; --done-soft:#E1ECF7; --part:#C27C0A; --part-soft:#FFF3DC;
+  --warn-ink:#7A4B00; --bad:#B3261E; --bad-soft:#FBE9E7; --chip-on:#E1ECF7; --chip-on-ink:#164F80;
+  --sq-off-border:#848B94; --head:#1B1F23; --head-ink:#FFFFFF; --head-muted:#B8BEC6; --phase:#7A4FB0; --ok:#2E9D5B; --ok-soft:#E3F2E8;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14171A; --panel:#1C2024; --ink:#E7E9EC; --muted:#A3AAB3; --line:#30363C; --grid:#C9CED4;
+  --hatch:#22272C; --done:#5AA2E6; --done-soft:#1D3247; --part:#E3A43A; --part-soft:#3A2E17;
+  --warn-ink:#F2C374; --bad:#F2867C; --bad-soft:#3B1E1C; --chip-on:#1D3247; --chip-on-ink:#A9CDF2;
+  --sq-off-border:#7D858F; --head:#0E1012; --head-ink:#F2F4F6; --head-muted:#98A0AA; --phase:#B596E0; --ok:#4CC27E; --ok-soft:#183326; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171A; --panel:#1C2024; --ink:#E7E9EC; --muted:#A3AAB3; --line:#30363C; --grid:#C9CED4;
+  --hatch:#22272C; --done:#5AA2E6; --done-soft:#1D3247; --part:#E3A43A; --part-soft:#3A2E17;
+  --warn-ink:#F2C374; --bad:#F2867C; --bad-soft:#3B1E1C; --chip-on:#1D3247; --chip-on-ink:#A9CDF2;
+  --sq-off-border:#7D858F; --head:#0E1012; --head-ink:#F2F4F6; --head-muted:#98A0AA; --phase:#B596E0; --ok:#4CC27E; --ok-soft:#183326; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45;margin:0}
+.wrap{max-width:1600px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{margin:0;font-size:30px;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);max-width:76ch;margin:4px 0 0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.live{background:var(--ok)}.dot.err{background:var(--bad)}
+.btn{font:600 13px var(--sans);height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--grid)}
+.btn.primary{background:var(--done);border-color:var(--done);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--done);outline-offset:2px}
+.wdl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.wdl input{height:38px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:500 13px var(--sans);padding:0 8px}
+.banner{border:1px solid var(--line);background:var(--panel);border-left:4px solid var(--part);padding:12px 14px;border-radius:6px;font-size:13.5px}
+.banner ul{margin:6px 0 0;padding-left:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.kpi .v{font:700 24px var(--mono);font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+.main{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.board{flex:999 1 900px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow-x:auto;padding:22px 20px 22px 6px}
+.g{min-width:1500px;display:grid}
+.brk{background:var(--panel);border-left:2px solid var(--grid);border-right:2px solid var(--grid)}
+.sq.pt{border-color:#B5541A;background:linear-gradient(90deg,#E8742A 0 var(--pq),var(--panel) var(--pq) 100%)}
+.dps{display:flex;flex-direction:column;gap:6px}
+.dpb{display:flex;align-items:flex-start;gap:8px}
+.dpb .bl{font:600 10.5px var(--mono);color:var(--muted);min-width:44px;padding-top:7px}
+.dpb .bs{display:flex;flex-wrap:wrap;gap:4px}
+.dp{width:30px;height:30px;border-radius:5px;border:1.5px solid var(--sq-off-border);background:var(--panel);color:var(--ink);font:600 11px var(--mono);cursor:pointer;padding:0}
+.dp.st1{background:#E8742A;border-color:#B5541A;color:#1B1F23}
+.dp.st2{background:#F2C200;border-color:#B38F00;color:#1B1F23}
+.dp.st3{background:#3E8E2A;border-color:#2C6B1C;color:#fff}
+.dp.pt{border-color:#B5541A;background:linear-gradient(90deg,#E8742A 0 var(--pq),var(--panel) var(--pq) 100%)}
+/* wire is in but the last of the pipe is still to do: yellow with an orange corner */
+.sq.wp{background:linear-gradient(135deg,#F2C200 0 55%,#E8742A 55% 100%);border-color:#B5541A}
+.dp.wp{background:linear-gradient(135deg,#F2C200 0 68%,#E8742A 68% 100%);border-color:#B5541A;color:#1B1F23}
+.dp[aria-pressed="true"]{outline:3px solid var(--grid);outline-offset:1px}
+.cirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:3px 10px;font-size:12px;color:var(--muted)}
+.cir{padding:2px 5px;border-radius:4px}.cir b{display:inline-block;min-width:18px;font:600 11px var(--mono);color:var(--ink)}.cir em{font:600 11.5px var(--mono);color:var(--ink);white-space:nowrap}
+.cir.on{background:var(--chip-on)}.cir.nocir em{font:500 12px var(--sans);color:var(--bad)}
+.pk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.lnk{border:0;background:none;color:var(--done);font:600 12.5px var(--sans);cursor:pointer;padding:2px 4px;text-decoration:underline}
+.lnk:disabled{color:var(--muted);cursor:default;text-decoration:none}
+.qbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.qb.fin{grid-column:span 2}
+.qbs .qb{font-size:10.5px;white-space:nowrap}
+.qb{min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:500 11.5px var(--sans);cursor:pointer;padding:3px 2px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.qb b{font:600 13px var(--mono)}
+.qb.on{border:2px solid #B5541A;background:color-mix(in srgb,#E8742A 18%,var(--panel))}
+.qb:disabled,.mk:disabled{opacity:.42;cursor:default}
+.mks{display:flex;flex-wrap:wrap;gap:6px}
+.mk{height:38px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 12.5px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.mk .sq{width:13px;height:13px}
+.dsum{font:12px var(--mono);color:var(--muted)}
+.note{font-size:12px;color:var(--warn-ink);background:var(--part-soft);border-radius:4px;padding:4px 8px}
+
+.demo-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#FFF2CC;color:#7A5B00;font:600 11px var(--sans);letter-spacing:.04em;vertical-align:middle}
+.bub{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--grid);background:var(--panel);display:flex;align-items:center;justify-content:center;font:600 13px var(--mono);color:var(--ink)}
+.ch{height:46px;position:relative;border-bottom:2px solid var(--grid)}
+.ch .bub{position:absolute;top:0;left:-15px}
+.ch .bub.r{left:auto;right:-15px}
+.ch .ph{position:absolute;top:34px;left:6px;font:600 10px var(--sans);letter-spacing:.06em;color:var(--phase);text-transform:uppercase;white-space:nowrap}
+.rl{position:relative;border-right:2px solid var(--grid);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-right:10px;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.25}
+.rl b{font:600 12px var(--mono);color:var(--ink)}
+.rl .bub{position:absolute;right:14px}
+.band{border-bottom:1px dashed var(--line);padding:10px 8px;min-height:60px}
+.gap{background:repeating-linear-gradient(45deg,var(--bg),var(--bg) 6px,var(--hatch) 6px,var(--hatch) 12px);border-bottom:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+.bay{border-right:1px dashed var(--line);padding:8px 6px;display:flex;gap:6px;align-items:stretch}
+.bay.none{background:repeating-linear-gradient(45deg,var(--bg),var(--bg) 6px,var(--hatch) 6px,var(--hatch) 12px)}
+.cell{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:5px;background:var(--panel);padding:6px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.cell:hover{border-color:var(--grid)}
+.cell.sel{outline:3px solid var(--grid);outline-offset:-2px}
+.cell.full{background:var(--done-soft)}
+.cell .nm{display:flex;justify-content:space-between;gap:4px;font:600 12.5px var(--mono)}
+.cell .nm span+span{font-weight:400;color:var(--muted);font-size:11.5px}
+.cell .ty{font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.pc{display:flex;align-items:center;gap:6px}
+.pc .bar{flex:1}
+.pc b{font:700 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:4px;background:var(--hatch);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--part)}
+.tg{display:flex;gap:4px;align-items:flex-start}
+.sp{display:flex;justify-content:space-between;gap:4px;font:600 10.5px var(--mono);color:var(--ink);border-top:1px dashed var(--line);padding-top:4px}
+.sp span+span{font-weight:400;color:var(--muted)}
+.sp.first{border-top:0;padding-top:0}
+.lab.part{text-transform:none;letter-spacing:0;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;border-top:2px solid var(--line);padding-top:8px;margin-top:4px;color:var(--ink)}
+.tg .c{font:600 10px var(--mono);color:var(--muted);min-width:24px;padding-top:1px}
+.sqs{display:flex;flex-wrap:wrap;gap:2px}
+.sq{width:11px;height:11px;border-radius:2px;border:1.5px solid var(--sq-off-border);background:var(--panel);display:inline-block}
+.sq.st1{background:#E8742A;border-color:#B5541A}
+.sq.st2{background:#F2C200;border-color:#B38F00}
+.sq.st3{background:#3E8E2A;border-color:#2C6B1C}
+.steps{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px}
+.srow .sq{width:14px;height:14px;flex:none}
+.srow .sn{flex:1;min-width:0;font-size:13px}
+.srow .sn span{color:var(--muted);font-size:12px}
+.trow .done{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.ra-grid{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}
+.side{flex:1 1 380px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;position:sticky;top:env(safe-area-inset-top,0px)}
+.sh{background:var(--head);color:var(--head-ink);padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.sh .t{font:700 20px var(--mono)}
+.sh .m{font-size:13px;color:var(--head-muted)}
+.sb{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;max-height:80vh;overflow:auto}
+.lab{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.trow{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.trow.open{border-color:var(--grid)}
+.trow .r1{display:flex;align-items:center;gap:8px}
+.trow .code{font:600 14px var(--mono);min-width:40px}
+.trow .desc{flex:1;min-width:0;font-size:12.5px;color:var(--muted)}
+.trow .cnt{font:600 14px var(--mono);font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+.stp{width:38px;height:38px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 17px var(--sans);cursor:pointer;padding:0}
+.stp:disabled{opacity:.4;cursor:default}
+.today{font-size:12.5px;color:var(--muted)}
+.note{font-size:12px;color:var(--warn-ink);background:var(--part-soft);border-radius:4px;padding:6px 8px}
+.crew{display:flex;flex-wrap:wrap;gap:5px}
+.cr{height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 12.5px var(--sans);cursor:pointer}
+.cr.on{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--done)}
+/* crew groups: several crews with their own hours on one drop and day */
+.groups{display:flex;flex-direction:column;gap:6px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--line);border-left:4px solid var(--gc);border-radius:6px;padding:7px 8px 7px 10px}
+.grp .who{flex:1 1 150px;min-width:0;font-size:13px}
+.grp .who b{display:block;white-space:nowrap;font:600 12.5px var(--mono);font-variant-numeric:tabular-nums}
+.grp.editing{background:color-mix(in srgb,var(--gc) 10%,var(--panel))}
+.gtot{display:flex;justify-content:space-between;font:600 12.5px var(--mono);border-top:2px solid var(--grid);padding-top:6px}
+.gstep{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+.gsw{width:12px;height:12px;border-radius:3px;background:var(--gc);flex:none}
+.cr.pick{border:2px solid var(--gc);background:color-mix(in srgb,var(--gc) 16%,var(--panel));color:var(--ink)}
+.cr.used{border:2px solid var(--gc);background:color-mix(in srgb,var(--gc) 16%,var(--panel));color:var(--muted);cursor:default;opacity:1}
+.cr.used:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gc);margin-right:6px;vertical-align:1px}
+.btn.sm{height:30px;padding:0 10px;font-size:12px}
+.cr:disabled{opacity:.7;cursor:default}
+.hrs{display:flex;align-items:center;gap:8px}
+.hrs label{flex:1;font-size:13px}
+.hrs input{width:76px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:600 15px var(--mono);text-align:center}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.msg{font-size:12.5px;color:var(--muted)}
+.msg.bad{color:var(--bad)}
+.find{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px}.find input{height:38px;width:230px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:500 14px var(--mono);padding:0 10px}.find .ln{font-size:12.5px;padding:5px 10px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.tally{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.tally h2{margin:0;font-size:17px}
+.tw{overflow-x:auto}
+.tally table{width:100%;min-width:960px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tally th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:2px solid var(--grid)}
+.tally th.n,.tally td.n{text-align:right}
+.tally td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tally td.code{font:600 13px var(--mono);white-space:nowrap}
+.tally td.desc{color:var(--muted);font-size:13px}
+.tally td.n{font:600 13px var(--mono)}
+.pb{display:flex;align-items:center;gap:8px;min-width:150px}
+.pb .bar{flex:1;height:6px}.pb .bar i{background:var(--done)}
+.pb span{font:600 13px var(--mono);min-width:72px;text-align:right}
+.lines{display:flex;flex-wrap:wrap;gap:4px}
+.ln{font:500 11px var(--mono);border:1px solid var(--line);border-radius:10px;padding:1px 7px;background:var(--panel);color:var(--ink);cursor:pointer}
+.ln.full{background:var(--done-soft);border-color:var(--done)}
+.ln.pt{border-color:var(--part)}
+.tally tfoot td{border-bottom:0;border-top:2px solid var(--grid);font-weight:700}
+details summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.gate-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.gate-card h2{margin:0;font-size:22px}
+.gate-card input{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:500 16px var(--sans);padding:0 12px}
+.gate-card .btn{height:44px;font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: no-preference){.bar i{transition:width .3s}}
+@media (max-width:900px){.side{position:static}}
+@media (max-width:640px){h1{font-size:24px}.kpi .v{font-size:20px}}
+/* Tabs: Board / Hours vs budget */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--grid)}
+.tab{font:600 14px var(--sans);height:42px;padding:0 18px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;margin-right:4px}
+.tab[aria-selected="true"]{background:var(--grid);border-color:var(--grid);color:var(--bg)}
+.tabpane{display:flex;flex-direction:column;gap:18px}
+/* Milestones tab */
+.ms-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+@media(max-width:820px){.ms-hero{grid-template-columns:minmax(0,1fr)}}
+.ms-big{font:700 52px/1 var(--mono);font-variant-numeric:tabular-nums}
+.ms-l{color:var(--muted);font-size:13px}
+.ms-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ms-k{border:1px solid var(--line);border-radius:6px;padding:10px 12px}.ms-k .l{font-size:12.5px;color:var(--muted)}.ms-k .v{font:700 22px var(--mono)}.ms-k .s{font-size:12px;color:var(--muted)}
+.ms-trk{position:relative;height:14px;background:var(--hatch);border-radius:3px;overflow:hidden}
+.ms-trk i{position:absolute;inset:0 auto 0 0;background:var(--part);border-radius:3px}
+.ms-trk i.h{background:var(--done)}.ms-trk i.f{background:var(--ok)}
+.ms-trk .ms-mk{position:absolute;left:50%;top:-2px;bottom:-2px;border-left:2px dashed var(--ink);opacity:.7}
+.ms-trk.tall{height:22px;margin-top:12px}.ms-trk.mini{width:120px;height:10px}
+.ms-grp{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.ms-gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.ms-gh h2{margin:0;font-size:18px}
+.ms-rw{display:grid;grid-template-columns:110px 72px minmax(140px,1fr) 64px 220px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ms-rw .n{font-weight:600;font-family:var(--mono)}.ms-rw .c{color:var(--muted);font:13px var(--mono)}.ms-rw .p{font:700 14px var(--mono);text-align:right}
+.ms-rw.hd{border-top:0;padding:0;font-size:12px;color:var(--muted)}
+.ms-st{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+@media(max-width:700px){.ms-rw{grid-template-columns:90px minmax(0,1fr) 56px}.ms-rw .c,.ms-rw.hd{display:none}.ms-rw .ms-st{grid-column:1/-1}}
+.ms-fl{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap;align-self:flex-start}
+.ms-fl.ns{background:var(--hatch);color:var(--muted)}.ms-fl.ip{background:var(--part-soft);color:var(--warn-ink)}.ms-fl.h{background:var(--done-soft);color:var(--done)}.ms-fl.f{background:var(--ok-soft);color:var(--ok)}
+.ms-t{width:100%;min-width:760px;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ms-t th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
+.ms-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}.ms-t .n{font-family:var(--mono);text-align:right}
+.ms-pt{display:inline-block;font:600 12px var(--mono);padding:2px 7px;border-radius:4px;background:var(--done-soft);color:var(--done);margin:1px 4px 1px 0;white-space:nowrap}
+.ms-pt.wait{background:var(--hatch);color:var(--muted);font-family:var(--sans);font-weight:500}
+/* Hours vs budget */
+.hv-lede{font-size:19px;line-height:1.4;margin:0;max-width:62ch}
+.hv-lede b{font-family:var(--mono)}
+.hv-hero{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.hv-ratio{font:700 56px/1 var(--mono);font-variant-numeric:tabular-nums}
+.hv-hero p{margin:0;color:var(--muted);max-width:60ch;font-size:13.5px}
+.hv-sec{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.hv-sec h2{margin:0;font-size:17px}
+.hv-sec .how{margin:0;color:var(--muted);font-size:13px;max-width:80ch}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cell{border-radius:6px;padding:9px 10px;background:var(--hatch);border:1px solid var(--line);color:var(--muted)}
+.cell .t{font:600 15px var(--mono);color:var(--ink)}
+.cell .t span{font-weight:400;font-size:13px;color:var(--muted)}
+.cell .d{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .n{font:600 12.5px var(--mono);margin-top:5px}
+.cell.good{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.cell.warn{background:var(--part-soft);border-color:var(--part);color:var(--warn-ink)}
+.cell.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.hv-chart{position:relative;height:300px}
+.hv-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.hv-tbl th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:2px solid var(--grid)}
+.hv-tbl td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-family:var(--mono)}
+.hv-tbl th:first-child,.hv-tbl td:first-child{text-align:left}
+.brow{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.brow:last-child{border-bottom:0}
+.brow .k b{font:600 14px var(--mono);margin-right:6px}.brow .k span{color:var(--muted);font-family:var(--mono)}
+.trk{position:relative;height:14px;background:var(--hatch);border-radius:3px}
+.ern{position:absolute;left:0;top:0;bottom:0;background:var(--done);border-radius:3px}
+.act{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--ink)}
+.act.over{background:var(--bad)}
+.brow .v{text-align:right;font-family:var(--mono);color:var(--muted)}
+.tg-ok{color:var(--ok)}.tg-warn{color:var(--warn-ink)}.tg-bad{color:var(--bad)}
+.flags{margin:0;padding-left:20px;font-size:13.5px}.flags li{margin:3px 0}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;border:1px solid var(--line)}
+.prep-ov{position:fixed;inset:0;z-index:15;background:color-mix(in srgb,var(--ink) 45%,transparent);display:flex;align-items:flex-start;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) 12px 24px;overflow:auto}
+.prep-card{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.prep-card .sh{background:#0F5F5F}
+.prep-card .sb{max-height:none}
+.btn.prep{border-color:#0F8A8A;color:#0F8A8A}
+.kpi.prep{border-left:4px solid #0F8A8A}
+.tg-prep{color:#0F8A8A}
+@media (max-width:640px){.brow{grid-template-columns:70px minmax(0,1fr) 96px}.brow .k span{display:none}.hv-ratio{font-size:42px}}
+
+.hv-sub{display:flex;flex-wrap:wrap;gap:8px 28px;margin:2px 0 4px;font-size:13.5px;color:var(--muted)}
+.hv-sub b{font:700 20px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);margin-right:6px}
+.hv-sub small{display:block;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Walmart Porterville CA · Phase 2 · Power drops</div>
+      <h1>Porterville Electrical Board</h1>
+      <p class="sub">Laid out like drawing 250-03304 Rev B, with the panel and circuit from the circuited print on every drop. Each card is a cell, aisle bay or IDF in its bay; each square is one drop. Click a card to work it.</p>
+    </div>
+    <div class="status" aria-live="polite">
+      <span class="dot" id="dot"></span><span id="stat">Connecting…</span>
+      <label class="wdl" for="wd">Work date <input type="date" id="wd"></label>
+      <button class="btn" id="refresh" type="button">Refresh</button>
+      <button class="btn prep" id="prep-open" type="button">＋ Log prep</button>
+      <button class="btn" id="signout" type="button">Sign out</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Board views">
+    <button class="tab" type="button" role="tab" id="tab-btn-board" aria-controls="tab-board" aria-selected="true" data-tab="board">Board</button>
+    <button class="tab" type="button" role="tab" id="tab-btn-hours" aria-controls="tab-hours" aria-selected="false" data-tab="hours">Hours vs budget</button>
+    <button class="tab" type="button" role="tab" id="tab-btn-ms" aria-controls="tab-ms" aria-selected="false" data-tab="ms">Milestones</button>
+  </div>
+
+  <div class="tabpane" id="tab-board" role="tabpanel" aria-labelledby="tab-btn-board">
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="find"><label for="cq">Find a circuit or panel</label><input id="cq" type="search" placeholder="L22S2-14 or H17S2" autocomplete="off"><div id="cq-out" class="lines" aria-live="polite"></div></div>
+
+  <div class="main">
+    <div class="board" aria-label="Building grid"><div class="g" id="grid"></div></div>
+    <aside class="side" id="side" aria-label="Selected cell"></aside>
+  </div>
+
+  <div class="legend">
+    <span><i class="sq pt" style="display:inline-block;--pq:50%"></i> Pipe part way along the run</span>
+    <span><i class="sq st1"></i> Pipe complete · 65%</span>
+    <span><i class="sq st2"></i> Wire pulled · 95%</span>
+    <span><i class="sq wp"></i> Wire pulled, pipe not finished (80–90%)</span>
+    <span><i class="sq st3"></i> Terminated · 100%</span>
+    <span><i class="sq"></i> Not started</span>
+    <span>Each square is one drop. Done = 65% × how far the pipe is along the run + 30% wire pulled + 5% terminated. Wire can be marked once the pipe is at 80%.</span>
+  </div>
+
+  <section class="tally" aria-labelledby="tally-h">
+    <h2 id="tally-h">Drop type totals</h2>
+    <div class="tw"><table id="tally"></table></div>
+  </section>
+
+  <div class="banner" id="issues">
+    <b>Print notes</b> (drawing 250-03304 Rev B, circuited copy)
+    <ul>
+      <li>All 378 drops in the print's table are on the board, and every drop type matches its count. That includes one XX and one H the redline cloud says are not drawn (circuits H19S2-7,9,11 and L19S2-10). They sit on their own "Not on print" card until someone knows where they go.</li>
+      <li>Circuit L18S2-21 is marked on two drops in AOB218: Z(1) and Z(9). Z(10) in the same cell has no circuit.</li>
+      <li>No circuit is marked for five more drops: R1, V(1) and V(2) at the manual inbound station, the rear access H by the aisle key cabinets (grid 12–13), and one mezzanine FL6 in FLIB211 next to the quad/LIUI H.</li>
+      <li>Two aisle gates are both labeled L1(8), one on each side of grids 13 and 14. They are different drops (L1SU2-35 and L1SU2-27).</li>
+      <li>The print does not number the IDFs, so they are named by where they sit. The three along the center of the aisles are in grid rows G, K and N.</li>
+      <li>Pneumatic drops (PN) are not tracked here, same as the other electrical boards.</li>
+    </ul>
+  </div>
+  </div>
+
+  <div class="tabpane" id="tab-hours" role="tabpanel" aria-labelledby="tab-btn-hours" hidden>
+    <p class="msg" id="hv-msg" role="status"></p>
+    <div id="hv-body" hidden>
+      <p class="hv-lede" id="hv-lede"></p>
+      <div class="hv-hero"><div class="hv-ratio" id="hv-ratio">–</div><p id="hv-note"></p></div>
+      <div class="hv-sub" id="hv-sub" hidden></div>
+
+      <section class="hv-sec" aria-labelledby="hv-h1">
+        <h2 id="hv-h1">Every drop type at a glance</h2>
+        <p class="how">Color is earned hours ÷ hours spent. Green is on or under budget, yellow is up to 10% over, red is more than 10% over. Gray hasn’t had hours or progress yet.</p>
+        <div class="heat" id="hv-heat"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--ok-soft);border-color:var(--ok)"></i>1.00 or better</span>
+          <span><i class="sw" style="background:var(--part-soft);border-color:var(--part)"></i>0.90 to 0.99</span>
+          <span><i class="sw" style="background:var(--bad-soft);border-color:var(--bad)"></i>below 0.90</span>
+          <span><i class="sw" style="background:var(--hatch)"></i>not started</span>
+        </div>
+      </section>
+
+      <section class="hv-sec" aria-labelledby="hv-h2">
+        <h2 id="hv-h2">Weekly burn</h2>
+        <p class="how" id="hv-burn-how"></p>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--done);border-color:var(--done)"></i>Earned</span>
+          <span><i class="sw" style="background:var(--ink);border-color:var(--ink)"></i>Spent (crew hours on the board, drops + prep)</span>
+          <span id="hv-clock-key" hidden><i class="sw" style="background:#8A5CCF;border-color:#8A5CCF"></i>Time clock (ELEC punches)</span>
+          <span id="hv-plan-key" hidden><i class="sw" style="background:var(--muted);border-color:var(--muted)"></i>Planned</span>
+        </div>
+        <div class="hv-chart"><canvas id="hv-burn" role="img" aria-label="Cumulative earned, spent, time clock and planned hours by week"></canvas></div>
+        <p class="msg" id="hv-clock-note" hidden></p>
+        <div class="tw"><table class="hv-tbl" id="hv-clock"><thead><tr><th>Week of</th><th>Hours on the board (drops + prep)</th><th>Time clock ELEC hours</th><th>Not logged on the board</th></tr></thead><tbody></tbody></table></div>
+        <p class="msg">Time clock hours are raw punch-in to punch-out for ELEC-class employees at Porterville, before lunch deductions, starting the week the clock went live. Supervisors (ELSP, ELPM) aren’t included. Hours before the clock went live are only on the board.</p>
+      </section>
+
+      <section class="hv-sec" id="hv-prep" aria-labelledby="hv-hp" hidden>
+        <h2 id="hv-hp">Prep ahead/over</h2>
+        <div class="kpis" id="hv-prep-kpis"></div>
+        <p class="how" id="hv-prep-how"></p>
+        <div class="tw"><table class="hv-tbl" id="hv-prep-tbl"><thead><tr><th>Week of</th><th>Drop hours</th><th>Prep logged</th><th>Prep allowed</th><th>Prep ahead/over</th><th>Running ahead/over</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="hv-sec" aria-labelledby="hv-h3">
+        <h2 id="hv-h3">Where the budget is going</h2>
+        <p class="how">Bar length is each drop type’s budget. Blue is hours earned, the black tick is hours spent (drop hours plus that drop type’s prep share). A red tick means spent has passed earned by more than 10%.</p>
+        <div id="hv-bars"></div>
+      </section>
+
+      <section class="hv-sec" aria-labelledby="hv-h4">
+        <h2 id="hv-h4">Things to sort out</h2>
+        <ul class="flags" id="hv-flags"></ul>
+      </section>
+
+      <p class="msg" id="hv-method"></p>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-ms" role="tabpanel" aria-labelledby="tab-btn-ms" hidden>
+    <section class="ms-hero" aria-label="Total power drop progress">
+      <div>
+        <div class="ms-l">All power drops (main electrical crew)</div>
+        <div class="ms-big" id="ms-tot-p">–</div>
+        <div class="ms-trk tall"><i id="ms-tot-bar"></i><span class="ms-mk" title="50%"></span></div>
+        <div class="ms-l" id="ms-tot-s" style="margin-top:6px"></div>
+      </div>
+      <div class="ms-kp" id="ms-kp"></div>
+    </section>
+    <section class="ms-grp" aria-labelledby="ms-g-lc"><div class="ms-gh"><h2 id="ms-g-lc">Lift cells (LC) · drops A2, B1, C, D</h2><span class="ms-l" id="ms-s-lc"></span></div><div id="ms-r-lc"></div></section>
+    <section class="ms-grp" aria-labelledby="ms-g-ac"><div class="ms-gh"><h2 id="ms-g-ac">Adapter cells · all other cell drops</h2><span class="ms-l" id="ms-s-ac"></span></div><div id="ms-r-ac"></div></section>
+    <section class="ms-grp" aria-labelledby="ms-g-ai"><div class="ms-gh"><h2 id="ms-g-ai">Aisles (by grid bay) and the two drops not on the print</h2><span class="ms-l" id="ms-s-ai"></span></div><div id="ms-r-ai"></div></section>
+    <section class="ms-grp" aria-labelledby="ms-g-idf"><div class="ms-gh"><h2 id="ms-g-idf">IDF power drops</h2><span class="ms-l" id="ms-s-idf"></span></div><div id="ms-r-idf"></div><p class="ms-l" style="margin:6px 0 0">Power only. IDF data wiring is tracked separately later and isn't counted here.</p></section>
+    <section class="ms-grp"><p class="ms-l" style="margin:0">Billing milestones from the SOW payment schedule go here once the Porterville SOW is available.</p></section>
+  </div>
+</div>
+
+<div class="prep-ov" id="prep-ov" hidden role="dialog" aria-modal="true" aria-labelledby="prep-t">
+  <div class="prep-card">
+    <div class="sh"><span class="t" id="prep-t">PREP / STAGING</span><span class="m" id="prep-m">Bulk prep for many drops · not tied to a cell</span></div>
+    <div class="sb">
+      <div class="lab">Who prepped</div>
+      <div class="crew" id="prep-crew"></div>
+      <div class="hrs"><label for="prep-hrs">Hours each</label><input id="prep-hrs" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="8"></div>
+      <div class="gtot"><span id="prep-sum">Pick who prepped</span><span id="prep-tot"></span></div>
+      <div class="acts"><button class="btn primary" id="prep-save" type="button">Save prep</button><button class="btn" id="prep-close" type="button">Close</button></div>
+      <p class="msg" id="prep-msg" role="status"></p>
+      <div class="lab" style="margin-top:6px" id="prep-dayh">Prep logged</div>
+      <div class="groups" id="prep-list"></div>
+      <p class="msg">Prep isn't charged to one cell. Every drop hour carries a set share for prep (see Hours vs budget); prep logged above or below that shows as <b>Prep ahead/over</b>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="gate-form">
+    <div class="eyebrow">Porterville CA · Phase 2 electrical</div>
+    <h2>Sign in to the board</h2>
+    <p class="msg">This computer remembers you after the first time. Your name goes on every entry you save.</p>
+    <label for="who" class="lab">Your name</label>
+    <input id="who" name="who" type="text" autocomplete="name" maxlength="60" required>
+    <label for="code" class="lab">Crew code</label>
+    <input id="code" name="code" type="password" autocomplete="current-password" required>
+    <p class="msg bad" id="gate-msg" role="alert" hidden></p>
+    <button class="btn primary" type="submit">Open the board</button>
+  </form>
+</div>
+
+<script>
+(function(){
+'use strict';
+const CONFIG={
+  url:'https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/porterville-electric-api',
+  hoursUrl:'https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/electric-hours-api',
+  key:'sb_publishable_X6AsZvhKdglY2PBYvyb-aw_1vnfYbe3' // publishable key: safe to be public
+};
+const STEPS=['Conduit / pipe','Wire pulled','Terminated'],STEP_PCT=[65,30,5];
+const DESC={"A2": "Product 5 mastless lift drive/ctrl", "B1": "Product lift ctrl (UPS)", "C": "DVR monitor", "D": "Bot charging system", "E": "Bot lift", "F": "Bot lift control, tech area", "FL1": "FLIB mezz infeed (112 kVA xfmr)", "FL2": "FLIB mezz reject (112 kVA xfmr)", "FL4": "FLIB ground level reject (75 kVA xfmr)", "FL5": "FLIB UPS connection", "FL6": "FLIB standard power", "FL7": "XIB PDP cabinet", "H": "Maint. areas, laptops, accessories", "J": "Safety deck access (UPS)", "K1": "Safety aisle access (UPS)", "L1": "Safety driveway gate (UPS)", "M": "Network IDF switch (UPS)", "N": "Network IDF air cond", "P": "Adapter cell network/PLC (UPS)", "R1": "Inbound man (MCP001)", "S2": "Inbound cell singulator (PDP001)", "T2": "Inbound cell (PDP002)", "V": "Inbound cell standard power", "W1": "Outbound cell lower level (PDP001)", "XX": "Aisle/driveway lighting", "Y2": "Outbound empty pallet conveyor", "Z": "Outbound standard power"};
+const ORDER=Object.keys(DESC);
+// LC / adapter cell split (Dec 2026): on each AOB/AIB/XIB cell, drops A2, B1, C, D are the lift cell (LCnnn billing milestone); the rest are the adapter cell (AOBnnn etc.).
+const LC_TYPES=['A2','B1','C','D'];
+const isSplit=l=>/^\d{3}$/.test(l);
+const INFO={"224": ["AIB", "H24S2 L24S2"], "223": ["AIB", "H23S2 L23S2"], "MIB223": ["Manual inbound", "next to AIB223"], "222": ["AOB", "H22S2 L22S2"], "221": ["AOB", "H21S2 L21S2"], "BOTMAINT": ["Bot maintenance", "test stands, desks"], "BL202": ["Bot lift", "tech area"], "220": ["XIB", "H20S2 L20S2"], "219": ["XIB", "H19S2 L19S2"], "218": ["AOB", "H18S2 L18S2"], "217": ["AOB", "H17S2 L17S2"], "216": ["AOB", "H16S2 L16S2"], "215": ["AOB", "H15S2 L15S2"], "214": ["FLIB", "H14S2 L14S2"], "213": ["FLIB", "H13S2 L13S2"], "212": ["FLIB", "H12S2 L12S2"], "211": ["FLIB", "H11S2 L11S2"], "6-7": ["Aisle bay", "gates · front strip"], "7-8": ["Aisle bay", "gates · front strip"], "8-9": ["Aisle bay", "gates · front strip"], "9-10": ["Aisle bay", "gates · front strip"], "10-11": ["Aisle bay", "gates · front strip"], "11-12": ["Aisle bay", "gates · front strip"], "12-13": ["Aisle bay", "gates · front strip"], "14-15": ["Aisle bay", "gates · front strip"], "15-16": ["Aisle bay", "gates · front strip"], "16-17": ["Aisle bay", "gates · front strip"], "17-18": ["Aisle bay", "gates · front strip"], "IDF 223/224": ["IDF", ""], "IDF 215/216": ["IDF", ""], "IDF 212/213": ["IDF", ""], "IDF row G": ["IDF", "between grids 13 and 14"], "IDF row K": ["IDF", "between grids 13 and 14"], "IDF row N": ["IDF", "between grids 13 and 14"], "NOTSHOWN": ["XX and H", "per redline cloud"]};
+const LOCS=["224", "223", "MIB223", "222", "221", "BOTMAINT", "BL202", "220", "219", "218", "217", "216", "215", "214", "213", "212", "211", "6-7", "7-8", "8-9", "9-10", "10-11", "11-12", "12-13", "14-15", "15-16", "16-17", "17-18", "IDF 223/224", "IDF 215/216", "IDF 212/213", "IDF row G", "IDF row K", "IDF row N", "NOTSHOWN"];
+const LNAME={"224": "AIB224", "223": "AIB223", "MIB223": "Manual inbound", "222": "AOB222", "221": "AOB221", "BOTMAINT": "Bot maint.", "BL202": "BL202", "220": "XIB220", "219": "XIB219", "218": "AOB218", "217": "AOB217", "216": "AOB216", "215": "AOB215", "214": "FLIB214", "213": "FLIB213", "212": "FLIB212", "211": "FLIB211", "6-7": "Aisles 6-7", "7-8": "Aisles 7-8", "8-9": "Aisles 8-9", "9-10": "Aisles 9-10", "10-11": "Aisles 10-11", "11-12": "Aisles 11-12", "12-13": "Aisles 12-13", "14-15": "Aisles 14-15", "15-16": "Aisles 15-16", "16-17": "Aisles 16-17", "17-18": "Aisles 17-18", "IDF 223/224": "IDF 223/224", "IDF 215/216": "IDF 215/216", "IDF 212/213": "IDF 212/213", "IDF row G": "IDF row G", "IDF row K": "IDF row K", "IDF row N": "IDF row N", "NOTSHOWN": "Not on print"};
+// print tag and circuit for every drop, in drop-number order: loc -> type -> [[tag, circuit]]
+const TAGS={"224": {"A2": [["A2(1)", "H24S2-1,3,5"]], "B1": [["B1", "L1SU2-80"]], "C": [["C", "L24S2-7"]], "D": [["D(1)", "L24S2-2,4,6"], ["D(2)", "L24S2-1,3,5"]], "H": [["H", "L24S2-9"]], "L1": [["L1", "L1SU2-82"]], "P": [["P", "L2SU2-7"]], "S2": [["S2", "H24S2-7,9,11"]], "T2": [["T2", "H24S2-2,4,6"]], "V": [["V(1)", "L24S2-13"], ["V(2)", "L24S2-15"], ["V(3)", "L24S2-17"], ["V(4)", "L24S2-19"], ["V(5)", "L24S2-8"], ["V(6)", "L24S2-12"], ["V(7)", "L24S2-10"], ["V(8)", "L24S2-14"], ["V(9)", "L24S2-16"]]}, "223": {"A2": [["A2(1)", "H23S2-1,3,5"]], "B1": [["B1", "L1SU2-75"]], "C": [["C", "L23S2-8"]], "D": [["D(1)", "L23S2-2,4,6"], ["D(2)", "L23S2-1,3,5"]], "H": [["H", "L23S2-10"]], "L1": [["L1", "L1SU2-72"]], "P": [["P", "L1SU2-74"]], "S2": [["S2", "H23S2-7,9,11"]], "T2": [["T2", "H23S2-2,4,6"]], "V": [["V(1)", "L23S2-7"], ["V(2)", "L23S2-9"], ["V(3)", "L23S2-11"], ["V(4)", "L23S2-13"], ["V(5)", "L23S2-15"], ["V(6)", "L23S2-17"], ["V(7)", "L23S2-19"], ["V(8)", "L23S2-21"], ["V(9)", "L23S2-23"]]}, "MIB223": {"H": [["H (rear access LIUI)", "L22S2-19"]], "P": [["P", "L1SU2-83"]], "R1": [["R1", ""]], "V": [["V(1)", ""], ["V(2)", ""]]}, "222": {"A2": [["A2(1)", "H22S2-2,4,6"], ["A2(2)", "H22S2-1,3,5"]], "B1": [["B1(1)", "L1SU2-68"], ["B1(2)", "L1SU2-69"]], "C": [["C(1)", "L22S2-13"], ["C(2)", "L22S2-15"]], "D": [["D(1)", "L22S2-1,3,5"], ["D(2)", "L22S2-7,9,11"], ["D(3)", "L22S2-2,4,6"], ["D(4)", "L22S2-8,10,12"]], "H": [["H", "L22S2-17"]], "L1": [["L1", "L1SU2-67"]], "P": [["P", "L1SU2-70"]], "W1": [["W1", "H22S2-8,10,12"]], "Y2": [["Y2", "H22S2-7,9,11"]], "Z": [["Z(1)", "L22S2-14"], ["Z(2)", "L22S2-16"], ["Z(3)", "L22S2-18"], ["Z(4)", "L22S2-20"], ["Z(5)", "L22S2-22"], ["Z(6)", "L22S2-24"], ["Z(7)", "L22S2-26"], ["Z(8)", "L22S2-28"], ["Z(9)", "L22S2-30"], ["Z(10)", "L22S2-32"]]}, "221": {"A2": [["A2(1)", "H21S2-2,4,6"], ["A2(2)", "H21S2-1,3,5"]], "B1": [["B1(1)", "L1SU2-62"], ["B1(2)", "L1SU2-63"]], "C": [["C(1)", "L21S2-13"], ["C(2)", "L21S2-15"]], "D": [["D(1)", "L21S2-1,3,5"], ["D(2)", "L21S2-7,9,11"], ["D(3)", "L21S2-2,4,6"], ["D(4)", "L21S2-8,10,12"]], "H": [["H", "L21S2-17"]], "L1": [["L1", "L1SU2-61"]], "P": [["P", "L1SU2-64"]], "W1": [["W1", "H21S2-7,9,11"]], "Y2": [["Y2", "H21S2-8,10,12"]], "Z": [["Z(1)", "L21S2-19"], ["Z(2)", "L21S2-21"], ["Z(3)", "L21S2-23"], ["Z(4)", "L21S2-25"], ["Z(5)", "L21S2-27"], ["Z(6)", "L21S2-29"], ["Z(7)", "L21S2-31"], ["Z(8)", "L21S2-33"], ["Z(9)", "L21S2-35"], ["Z(10)", "L21S2-37"]]}, "BOTMAINT": {"H": [["H(1)", "L21S2-14"], ["H(2)", "L21S2-16"], ["H(3)", "L21S2-18"], ["H(4)", "L21S2-20"], ["H(5)", "L21S2-22"], ["H(6)", "L21S2-24"], ["H(7)", "L21S2-26"], ["H(8)", "L21S2-28"], ["H(9)", "L21S2-30"]]}, "BL202": {"D": [["D", "L20S2-2,4,6"]], "E": [["E", "H20S2-2,4,6"]], "F": [["F", "L20S2-8"], ["F", "L20S2-10"], ["F", "L20S2-12"]], "H": [["H", "L20S2-14"]], "J": [["J", "L1SU2-60"]]}, "220": {"A2": [["A2(2)", "H20S2-1,3,5"]], "B1": [["B1(2)", "L1SU2-57"]], "C": [["C(1)", "L20S2-21"], ["C (floor)", "L20S2-19"]], "D": [["D(1)", "L20S2-1,3,5"], ["D(2)", "L20S2-7,9,11"]], "FL5": [["FL5(2)", "L1SU2-58"]], "FL6": [["FL6(3)", "L20S2-15"], ["FL6(4)", "L20S2-17"], ["FL6(5)", "L20S2-13"]], "FL7": [["FL7(3)", "H20S2-8,10,12"], ["FL7(4)", "H20S2-7,9,11"]], "H": [["H", "L20S2-23"]], "L1": [["L1", "L1SU2-56"]]}, "219": {"A2": [["A2(1)", "H19S2-1,3,5"]], "B1": [["B1(1)", "L1SU2-53"]], "C": [["C(1)", "L19S2-7"], ["C (floor)", "L19S2-9"]], "D": [["D(1)", "L19S2-1,3,5"], ["D(2)", "L19S2-2,4,6"]], "FL5": [["FL5(1)", "L1SU2-54"]], "FL6": [["FL6(1)", "L19S2-12"], ["FL6(2)", "L19S2-14"], ["FL6(6)", "L19S2-16"]], "FL7": [["FL7(1)", "H19S2-8,10,12"], ["FL7(2)", "H19S2-2,4,6"]], "H": [["H", "L19S2-8"]], "L1": [["L1", "L1SU2-52"]]}, "218": {"A2": [["A2(1)", "H18S2-13,15,17"], ["A2(2)", "H18S2-1,3,5"]], "B1": [["B1(1)", "L1SU2-49"], ["B1(2)", "L1SU2-48"]], "C": [["C(1)", "L18S2-13"], ["C(2)", "L18S2-15"]], "D": [["D(1)", "L18S2-1,3,5"], ["D(2)", "L18S2-7,9,11"], ["D(3)", "L18S2-2,4,6"], ["D(4)", "L18S2-24,26,28"]], "H": [["H", "L18S2-17"]], "L1": [["L1", "L1SU2-46"]], "P": [["P", "L1SU2-50"]], "W1": [["W1", "H18S2-7,9,11"]], "Y2": [["Y2", "H18S2-2,4,6"]], "Z": [["Z(1)", "L18S2-21"], ["Z(2)", "L18S2-10"], ["Z(3)", "L18S2-12"], ["Z(4)", "L18S2-14"], ["Z(5)", "L18S2-16"], ["Z(6)", "L18S2-23"], ["Z(7)", "L18S2-18"], ["Z(8)", "L18S2-20"], ["Z(9)", "L18S2-21"], ["Z(10)", ""]]}, "217": {"A2": [["A2(1)", "H17S2-2,4,6"], ["A2(2)", "H17S2-1,3,5"]], "B1": [["B1(1)", "L1SU2-44"], ["B1(2)", "L1SU2-43"]], "C": [["C(1)", "L17S2-7"], ["C(2)", "L17S2-31"]], "D": [["D(1)", "L17S2-1,3,5"], ["D(2)", "L17S2-13,15,17"], ["D(3)", "L17S2-19,21,23"], ["D(4)", "L17S2-25,27,29"]], "H": [["H", "L17S2-9"]], "L1": [["L1", "L1SU2-42"]], "P": [["P", "L1SU2-45"]], "W1": [["W1", "H17S2-7,9,11"]], "Y2": [["Y2", "H17S2-13,15,17"]], "Z": [["Z(1)", "L17S2-2"], ["Z(2)", "L17S2-4"], ["Z(3)", "L17S2-6"], ["Z(4)", "L17S2-8"], ["Z(5)", "L17S2-10"], ["Z(6)", "L17S2-12"], ["Z(7)", "L17S2-14"], ["Z(8)", "L17S2-16"], ["Z(9)", "L17S2-18"], ["Z(10)", "L17S2-20"]]}, "216": {"A2": [["A2(1)", "H16S2-2,4,6"], ["A2(2)", "H16S2-1,3,5"]], "B1": [["B1(1)", "L1SU2-38"], ["B1(2)", "L1SU2-39"]], "C": [["C(1)", "L16S2-13"], ["C(2)", "L16S2-15"]], "D": [["D(1)", "L16S2-8,10,12"], ["D(2)", "L16S2-2,4,6"], ["D(3)", "L16S2-7,9,11"], ["D(4)", "L16S2-1,3,5"]], "H": [["H", "L16S2-17"]], "L1": [["L1", "L1SU2-37"]], "P": [["P", "L1SU2-40"]], "W1": [["W1", "H16S2-7,9,11"]], "Y2": [["Y2", "H16S2-8,10,12"]], "Z": [["Z(1)", "L16S2-23"], ["Z(2)", "L16S2-25"], ["Z(3)", "L16S2-27"], ["Z(4)", "L16S2-16"], ["Z(5)", "L16S2-18"], ["Z(6)", "L16S2-20"], ["Z(7)", "L16S2-22"], ["Z(8)", "L16S2-24"], ["Z(9)", "L16S2-26"], ["Z(10)", "L16S2-28"]]}, "215": {"A2": [["A2(1)", "H15S2-2,4,6"], ["A2(2)", "H15S2-1,3,5"]], "B1": [["B1(1)", "L1SU2-28"], ["B1(2)", "L1SU2-29"]], "C": [["C(1)", "L15S2-16"], ["C(2)", "L15S2-14"]], "D": [["D(1)", "L15S2-8,10,12"], ["D(2)", "L15S2-2,4,6"], ["D(3)", "L15S2-7,9,11"], ["D(4)", "L15S2-1,3,5"]], "H": [["H", "L15S2-13"]], "L1": [["L1", "L1SU2-26"]], "P": [["P", "L1SU2-30"]], "W1": [["W1", "H15S2-8,10,12"]], "Y2": [["Y2", "H15S2-7,9,11"]], "Z": [["Z(1)", "L15S2-17"], ["Z(2)", "L15S2-19"], ["Z(3)", "L15S2-21"], ["Z(4)", "L15S2-23"], ["Z(5)", "L15S2-33"], ["Z(6)", "L15S2-35"], ["Z(7)", "L15S2-27"], ["Z(8)", "L15S2-29"], ["Z(9)", "L15S2-31"], ["Z(10)", "L15S2-25"]]}, "214": {"A2": [["A2", "H14S2-1,3,5"]], "B1": [["B1", "L1SU2-23"]], "C": [["C (west)", "L14S2-7"], ["C (east)", "L14S2-9"]], "D": [["D (west)", "L14S2-1,3,5"], ["D (east)", "L14S2-17,19,21"]], "FL1": [["FL1", "H14S2-8,10,12"]], "FL2": [["FL2", "H14S2-2,4,6"]], "FL5": [["FL5 (floor)", "L1SU2-24"], ["FL5 (mezz)", "L1SU2-25"]], "FL6": [["FL6 (floor)", "L14S2-2"], ["FL6 (mezz)", "L14S2-4"], ["FL6 (mezz maint.)", "L14S2-6"], ["FL6 (mezz east)", "L14S2-8"], ["FL6 (floor mid)", "L14S2-10"], ["FL6 (floor east)", "L14S2-12"], ["FL6 (mezz mid)", "L14S2-14"], ["FL6 (floor, dock)", "L14S2-16"], ["FL6 (floor, south wall)", "L14S2-18"]], "H": [["H", "L14S2-13"], ["H (quad/LIUI)", "L14S2-11"]], "L1": [["L1", "L1SU2-22"]]}, "213": {"A2": [["A2", "H13S2-1,3,5"]], "B1": [["B1", "L1SU2-18"]], "C": [["C (west)", "L13S2-10"], ["C (east)", "L13S2-12"]], "D": [["D (west)", "L13S2-1,3,5"], ["D (east)", "L13S2-2,4,6"]], "FL1": [["FL1", "H13S2-2,4,6"]], "FL2": [["FL2", "H13S2-7,9,11"]], "FL4": [["FL4", "H13S2-8,10,12"]], "FL5": [["FL5 (mezz)", "L1SU2-20"]], "FL6": [["FL6 (floor)", "L13S2-7"], ["FL6 (floor, dock)", "L13S2-14"], ["FL6 (mezz maint.)", "L13S2-15"], ["FL6 (floor mid)", "L13S2-21"], ["FL6 (mezz mid)", "L13S2-23"]], "H": [["H", "L13S2-9"]], "L1": [["L1", "L1SU2-16"]]}, "212": {"A2": [["A2", "H12S2-2,4,6"]], "B1": [["B1", "L1SU2-34"]], "C": [["C (west)", "L12S2-13"], ["C (east)", "L12S2-15"]], "D": [["D (west)", "L12S2-1,3,5"], ["D (east)", "L12S2-2,4,6"]], "FL1": [["FL1", "H12S2-8,10,12"]], "FL2": [["FL2", "H12S2-1,3,5"]], "FL4": [["FL4", "H12S2-7,9,11"]], "FL5": [["FL5 (mezz)", "L1SU2-15"]], "FL6": [["FL6 (mezz maint.)", "L12S2-8"], ["FL6 (floor)", "L12S2-10"], ["FL6 (mezz east)", "L12S2-12"], ["FL6 (floor west)", "L12S2-14"], ["FL6 (floor mid)", "L12S2-16"], ["FL6 (mezz mid)", "L12S2-18"], ["FL6 (floor, dock)", "L12S2-20"], ["FL6 (floor, south wall)", "L12S2-22"]], "H": [["H", "L12S2-7"], ["H (manual teach-in)", "L12S2-17"]], "L1": [["L1", "L1SU2-76"]]}, "211": {"A2": [["A2", "H11S2-2,4,6"]], "B1": [["B1", "L1SU2-31"]], "C": [["C (west)", "L11S2-11"], ["C (east)", "L11S2-17"]], "D": [["D (west)", "L11S2-1,3,5"], ["D (east)", "L11S2-2,4,6"]], "FL1": [["FL1", "H11S2-8,10,12"]], "FL2": [["FL2", "H11S2-13,15,17"]], "FL5": [["FL5 (floor)", "L1SU2-32"], ["FL5 (mezz)", "L1SU2-79"]], "FL6": [["FL6 (mezz maint.)", "L11S2-8"], ["FL6 (mezz east)", "L11S2-10"], ["FL6 (mezz mid)", "L11S2-14"], ["FL6 (floor)", "L11S2-15"], ["FL6 (floor, dock)", "L11S2-16"], ["FL6 (floor, south wall)", "L11S2-18"], ["FL6 (mezz, next to H quad)", ""]], "H": [["H", "L11S2-13"], ["H (quad/LIUI)", "L11S2-12"]], "L1": [["L1", "L1SU2-14"]]}, "6-7": {"L1": [["L1(19)", "L1SU2-81"]]}, "7-8": {"L1": [["L1(18)", "L1SU2-73"], ["L1(17)", "L1SU2-71"]]}, "8-9": {"L1": [["L1(16)", "L1SU2-66"], ["L1(15)", "L1SU2-65"]]}, "9-10": {"L1": [["L1(14)", "L1SU2-59"]]}, "10-11": {"L1": [["L1(13)", "L1SU2-55"], ["L1(12)", "L1SU2-51"]]}, "11-12": {"H": [["H(37)", "L18S2-19"], ["H(36)", "L17S2-11"]], "L1": [["L1(11)", "L1SU2-47"], ["L1(10)", "L1SU2-41"]], "XX": [["XX(28)", "H18S2-8,10,12"], ["XX(27)", "H17S2-8,10,12"]]}, "12-13": {"H": [["H(35)", "L16S2-19"], ["H (rear access LIUI)", ""]], "K1": [["K1 (L1)", "L2SU2-1,3,5"], ["K1 (L2)", "L2SU2-1,3,5"], ["K1 (L3)", "L2SU2-1,3,5"]], "L1": [["L1(9)", "L1SU2-36"], ["L1(8, west of grid 13)", "L1SU2-35"]], "XX": [["XX(26)", "H16S2-13,15,17"]]}, "14-15": {"H": [["H(34)", "L15S2-15"]], "L1": [["L1(8, east of grid 14)", "L1SU2-27"], ["L1(7)", "L1SU2-21"]], "XX": [["XX(25)", "H15S2-13,15,17"]]}, "15-16": {"H": [["H(33)", "L14S2-15"]], "L1": [["L1(6)", "L1SU2-19"], ["L1(5)", "L1SU2-17"]], "XX": [["XX(24)", "H14S2-13,15,17"], ["XX(23)", "H14S2-7,9,11"]]}, "16-17": {"H": [["H(32)", "L12S2-9"]], "L1": [["L1(4)", "L1SU2-13"], ["L1(3)", "L1SU2-77"]], "XX": [["XX(22)", "H12S2-13,15,17"]]}, "17-18": {"H": [["H(31)", "L11S2-7"], ["H(30)", "L11S2-9"]], "L1": [["L1(2)", "L1SU2-78"], ["L1(1)", "L1SU2-33"]], "XX": [["XX(21)", "H11S2-7,9,11"], ["XX(20)", "H11S2-1,3,5"]]}, "IDF 223/224": {"M": [["M", "L1SU2-9,11"], ["M", "L1SU2-10,12"]], "N": [["N", "L24S2-11"]]}, "IDF 215/216": {"M": [["M", "L1SU2-5,7"], ["M", "L1SU2-6,8"]], "N": [["N", "L16S2-21"]]}, "IDF 212/213": {"M": [["M", "L1SU2-1,3"], ["M", "L1SU2-2,4"]], "N": [["N", "L12S2-11"]]}, "IDF row G": {"M": [["M", "L2SU2-2,4,6,8"], ["M", "L2SU2-2,4,6,8"]], "N": [["N", "L15S2-18"]]}, "IDF row K": {"M": [["M", "L2SU2-9,11,13,15"], ["M", "L2SU2-9,11,13,15"]], "N": [["N", "L15S2-22"]]}, "IDF row N": {"M": [["M", "L2SU2-10,12,14,16"], ["M", "L2SU2-10,12,14,16"]], "N": [["N", "L15S2-20"]]}, "NOTSHOWN": {"H": [["H (not on print)", "L19S2-10"]], "XX": [["XX (not on print)", "H19S2-7,9,11"]]}};
+const tagOf=(l,t,n)=>((TAGS[l]||{})[t]||[])[n-1]||[t+' #'+n,''];
+const cirOf=(l,t,n)=>tagOf(l,t,n)[1]||'no circuit marked';
+const locName=l=>LNAME[l]||l;
+const chip=l=>/^(BOTMAINT|MIB223|NOTSHOWN)$/.test(l)?locName(l):l;
+// Print layout (250-03304 Rev B): one view, grid 6–18.
+const SECTIONS=[{"title": "", "lines": [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "aisles": [["6-7"], ["7-8"], ["8-9"], ["9-10"], ["10-11"], ["11-12"], ["12-13"], [], ["14-15"], ["15-16"], ["16-17"], ["17-18"]], "cells": [["224"], ["223", "MIB223"], ["222", "221"], ["BOTMAINT", "BL202"], ["220", "219"], ["218", "217"], ["216"], [], ["215"], ["214", "213"], ["212"], ["211"]], "idf": [["IDF 223/224"], [], [], [], [], [], [], ["IDF 215/216"], [], [], ["IDF 212/213"], []]}];
+const UPPER_IDF=["IDF row N", "IDF row K", "IDF row G", "NOTSHOWN"];
+
+const S={data:null,sel:'222',open:null,draft:{},busy:false,msg:'',msgBad:false,conflict:null,err:null,stamp:null,date:''};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const r1=n=>Math.round(n*10)/10;
+const fmt=n=>{n=Math.round(n*100)/100;return Number.isInteger(n)?String(n):String(n)};
+const types=l=>S.data&&S.data.locs[l]?S.data.locs[l]:{};
+const dayWord=()=>(!S.date||!S.data||S.date===S.data.today)?'today':new Date(S.date+'T12:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+function tot(l){let d=0,s=0,mh=0,mhDay=0;const T=types(l);for(const k in T){const c=T[k];d+=Math.min(c.done,c.scope);s+=c.scope;mh+=c.mhTotal;mhDay+=c.mh}return{d,s,mh,mhDay}}
+
+// one drop = [% of pipe 0-100 in tens, wired 0/1, terminated 0/1] (same as the Palestine board)
+const WIRE_AT=80,PCTS=[0,10,20,30,40,50,60,70,80,90,100];
+const pipeWord=p=>p>=100?'Pipe complete':p>0?p+'% of the run':'Not started';
+const dropV=d=>d[2]?3:d[1]?(d[0]<100?'w':2):d[0]>=100?1:d[0]>0?'p':0;
+const dropCls=d=>{const v=dropV(d);return v==='p'?' pt':v==='w'?' wp':v?' st'+v:''};
+const dropStyle=d=>dropV(d)==='p'?' style="--pq:'+d[0]+'%"':'';
+const dropWord=d=>d[2]?'terminated':d[1]?'wire pulled'+(d[0]<100?', pipe '+d[0]+'%':''):pipeWord(d[0]).toLowerCase();
+function fracWord(qs){const v=Math.round(qs*25)/100;return v+(v===1?' drop':' drops')}
+// ---------- rendering ----------
+// terminated (green) first, then wire pulled (yellow), then conduit / pipe (orange)
+function squares(ds,scope){let h='';for(let i=0;i<scope;i++){const d=(ds&&ds[i])||[0,0,0];h+='<i class="sq'+dropCls(d)+'"'+dropStyle(d)+'></i>'}return h}
+function partTot(l,lc){let d=0,s=0;const T=types(l);for(const k in T){if(LC_TYPES.includes(k)!==lc)continue;d+=Math.min(T[k].done,T[k].scope);s+=T[k].scope}return{d,s}}
+const partName=(l,lc)=>lc?'LC'+l:locName(l);
+function typeRows(l){if(!isSplit(l))return typeRowsOf(l,ORDER);
+  return [true,false].map(lc=>{const t=partTot(l,lc);if(!t.s)return '';
+    return '<div class="sp'+(lc?' first':'')+'"><span>'+esc(partName(l,lc))+'</span><span>'+fmt(t.d)+'/'+t.s+'</span></div>'+typeRowsOf(l,ORDER.filter(k=>LC_TYPES.includes(k)===lc))}).join('')}
+function typeRowsOf(l,order){const T=types(l);return order.filter(k=>T[k]).map(k=>{const c=T[k];
+  return '<div class="tg" title="'+esc(k+' '+DESC[k]+': '+fmt(c.done)+' of '+c.scope)+'"><span class="c">'+k+'</span><span class="sqs" role="img" aria-label="'+esc(k+': '+c.scope+' drops, '+c.s[2]+' terminated, '+(c.s[1]-c.s[2])+' wire pulled, '+c.drops.filter(d=>d&&d[0]>=100&&!d[1]).length+' pipe complete')+'">'+squares(c.drops,c.scope)+'</span></div>'}).join('')}
+function card(l,extraStyle){const t=tot(l),p=t.s?t.d/t.s:0;
+  return '<button type="button" class="cell'+(l===S.sel?' sel':'')+(t.s&&p>=1?' full':'')+'" data-loc="'+l+'"'+(extraStyle?' style="'+extraStyle+'"':'')+'>'+
+   '<div class="nm"><span>'+esc(isSplit(l)?'Cell '+l:locName(l))+'</span><span>'+fmt(t.d)+'/'+t.s+'</span></div>'+
+   '<div class="ty"><span>'+esc(INFO[l][0])+'</span><span>'+esc(INFO[l][1])+'</span></div>'+
+   '<div class="pc"><div class="bar"><i style="width:'+(p*100)+'%"></i></div><b>'+(t.s?(Math.round(p*1000)/10)+'%':'–')+'</b></div>'+typeRows(l)+'</button>'}
+function renderGrid(){
+  const parts=[SECTIONS[0]];
+  const w=(sec,i)=>Math.max(sec.cells[i].length,sec.aisles[i].length,sec.idf[i].length,1);
+  let cols='72px',h='<div class="ch" style="border-right:2px solid var(--grid)"></div>';
+  parts.forEach(sec=>{
+    if(!sec){cols+=' 34px';h+='<div class="ch" style="border-bottom:none"></div>';return}
+    const n=sec.cells.length;
+    sec.cells.forEach((b,i)=>{cols+=' minmax('+(w(sec,i)*132)+'px,'+w(sec,i)+'fr)';
+      h+='<div class="ch"><span class="bub">'+sec.lines[i]+'</span>'+(i===n-1?'<span class="bub r">'+sec.lines[i+1]+'</span>':'')+'</div>'});
+  });
+  const row=(label,sub,key,min)=>{h+='<div class="rl" style="min-height:'+min+'px"><b>'+label+'</b>'+sub+'</div>';
+    parts.forEach(sec=>{if(!sec){h+='<div class="brk"></div>';return}
+      sec[key].forEach(b=>{h+='<div class="bay'+(b.length?'':' none')+'">'+b.map(l=>card(l)).join('')+'</div>'})})};
+  row('Aisles','gates L1 · front H/XX/K1','aisles',90);
+  row('IDF','','idf',70);
+  row('Cells','adapter cells','cells',220);
+  let out='<div class="g" style="grid-template-columns:72px 1fr;min-width:0;margin-bottom:18px"><div class="rl" style="min-height:70px"><b>IDF</b>center aisles</div><div class="band" style="border-bottom:none"><div class="ra-grid">'+UPPER_IDF.map(l=>card(l,'flex:0 1 200px')).join('')+'</div><div class="msg" style="margin-top:6px">IDFs along the center of the aisles between grids 13 and 14, plus the two drops the redline says are not shown on the print.</div></div></div>';
+  out+='<div class="g" style="grid-template-columns:'+cols+';min-width:2300px">'+h+'</div>';
+  const g=document.getElementById('grid');g.style.display='block';g.style.gridTemplateColumns='';g.innerHTML=out;
+}
+function renderKpis(){
+  let d=0,s=0,mh=0,mhDay=0,dropsDay=0;LOCS.forEach(l=>{const t=tot(l);d+=t.d;s+=t.s;mh+=t.mh;mhDay+=t.mhDay;const T=types(l);for(const k in T)dropsDay+=T[k].dropsToday});
+  const has=!!S.data;
+  const k=[
+    ['Drops done',has?fmt(d)+' / '+s:'—',has?(s?(d/s*100).toFixed(1):0)+'% of Porterville scope':'waiting for the board'],
+    ['Man-hours to date',has?r1(mh):'—',has?r1(mhDay)+' MH '+dayWord():''],
+    ['MH per finished drop',has&&d?r1(mh/d):'—',has?(d?'all drop types · partial steps count':'no drops started yet'):''],
+    ['Drops done '+dayWord(),has?(dropsDay>0?'+':'')+fmt(r1(dropsDay)):'—','step credit moved on the board']];
+  if(PREP.data){const t=PREP.data.toDate,ao=t.aheadOver;
+    k.push(['Prep '+dayWord(),r1(PREP.data.dayMh)+' MH','Prep ahead/over to date: '+(ao>0?'+':'')+r1(ao)+' h','prep'])}
+  document.getElementById('kpis').innerHTML=k.map(x=>'<div class="kpi'+(x[3]?' '+x[3]:'')+'"><span class="l">'+esc(x[0])+'</span><span class="v">'+esc(x[1])+'</span><span class="s">'+esc(x[2])+'</span></div>').join('');
+}
+let sideLoc=null;
+const pickOf=(t,l)=>(S.pick&&S.pick.key===t+'|'+l)?S.pick.ns:[];
+function dropPanel(t,l,c){
+  const ds=c.drops||[],pk=pickOf(t,l),P=pk.map(n=>ds[n-1]||[0,0,0]),np=P.length;
+  const full=ds.filter(d=>d[0]>=100).length,part=ds.filter(d=>d[0]>0&&d[0]<100).length,wired=ds.filter(d=>d[1]).length,term=ds.filter(d=>d[2]).length;
+  let h='<div class="steps"><div class="dsum">Pipe complete '+full+'/'+c.scope+(part?' · in progress '+part:'')+' · wired '+wired+' · terminated '+term+'</div>';
+  h+='<div class="dps" role="group" aria-label="'+t+' drops"><div class="dpb"><div class="bs">'+
+    Array.from({length:c.scope},(_,i)=>i+1).map(n=>{const d=ds[n-1]||[0,0,0];return '<button type="button" class="dp'+dropCls(d)+'"'+dropStyle(d)+' data-act="pick" data-t="'+t+'" data-n="'+n+'" aria-pressed="'+pk.includes(n)+'" title="'+esc(tagOf(l,t,n)[0]+' · '+cirOf(l,t,n)+' · '+dropWord(d))+'" aria-label="'+esc(t+' drop '+n+', '+tagOf(l,t,n)[0]+', circuit '+cirOf(l,t,n)+', '+dropWord(d))+'">'+n+'</button>'}).join('')+'</div></div></div>';
+  h+='<div class="cirs">'+Array.from({length:c.scope},(_,i)=>i+1).map(n=>'<span class="cir'+(pk.includes(n)?' on':'')+(tagOf(l,t,n)[1]?'':' nocir')+'"><b>'+n+'</b> '+esc(tagOf(l,t,n)[0])+' <em>'+esc(cirOf(l,t,n))+'</em></span>').join('')+'</div>';
+  h+='<div class="pk">'+(np?np+' picked':'Click the drops your crew worked, then what they got to.')+
+    ' <button type="button" class="lnk" data-act="pickall" data-t="'+t+'">All</button><button type="button" class="lnk" data-act="pickclear" data-t="'+t+'"'+(np?'':' disabled')+'>Clear</button></div>';
+  const anyWired=P.some(d=>d[1]),anyTerm=P.some(d=>d[2]),sameQ=np&&P.every(d=>d[0]===P[0][0])?P[0][0]:-1;
+  h+='<div class="srow"><i class="sq st1"></i><span class="sn">Conduit / pipe <span>+65% × how far along the run</span></span></div><div class="qbs">'+
+    PCTS.map(p=>{const no=anyTerm&&p<100?'Take terminated off first':anyWired&&p<WIRE_AT?'Take the wire off first':'';
+      return '<button type="button" class="qb'+(sameQ===p?' on':'')+(p===100?' fin':'')+'" data-act="pipe" data-q="'+p+'" data-t="'+t+'"'+(!np||no?' disabled':'')+(no?' title="'+no+'"':'')+'><b>'+(p===100?'Done':p+'%')+'</b>'+(p===0?'none':p===100?'complete':p===WIRE_AT?'wire ok':'')+'</button>'}).join('')+'</div>';
+  const allW=np&&P.every(d=>d[1]),allT=np&&P.every(d=>d[2]);
+  const wOn=np&&P.every(d=>d[0]>=WIRE_AT),tOn=np&&P.every(d=>d[1]&&d[0]>=100);
+  h+='<div class="mks">'+
+    (allW?'<button type="button" class="mk" data-act="wire" data-on="0" data-t="'+t+'"'+(P.some(d=>d[2])?' disabled title="Take terminated off first"':'')+'><i class="sq"></i>Take wire off</button>'
+         :'<button type="button" class="mk" data-act="wire" data-on="1" data-t="'+t+'"'+(wOn?'':' disabled'+(np?' title="Wire needs the pipe at 80% or more"':''))+'><i class="sq st2"></i>Wire pulled <span class="msg">+30%</span></button>')+
+    (allT?'<button type="button" class="mk" data-act="term" data-on="0" data-t="'+t+'"><i class="sq"></i>Take terminated off</button>'
+         :'<button type="button" class="mk" data-act="term" data-on="1" data-t="'+t+'"'+(tOn?'':' disabled'+(np?' title="Terminated needs the wire pulled and the pipe at 100%"':''))+'><i class="sq st3"></i>Terminated <span class="msg">+5%</span></button>')+'</div>';
+  if(np&&!wOn&&!allW)h+='<div class="note">Wire unlocks when every picked drop has its pipe at 80% or more.</div>';
+  else if(allW&&!allT&&!tOn)h+='<div class="note">Wire is in. Finish the pipe to 100% to unlock Terminated.</div>';
+  return h+'</div>';
+}
+function renderSide(){
+  const l=S.sel,t=tot(l),el=document.getElementById('side');
+  const oldSb=el.querySelector('.sb'),keep=(oldSb&&sideLoc===l)?oldSb.scrollTop:0;sideLoc=l;
+  let h='<div class="sh"><span class="t">'+esc(isSplit(l)?'LC'+l+' + '+locName(l):locName(l))+'</span><span class="m">'+esc(INFO[l][0])+(INFO[l][1]?' · '+esc(INFO[l][1]):'')+(S.data?' · '+fmt(t.d)+' of '+t.s+' drops · '+r1(t.mh)+' MH to date':'')+'</span></div><div class="sb">';
+  if(!S.data){h+='<div class="msg">'+(S.err?esc(S.err):'Loading…')+'</div></div>';el.innerHTML=h;return}
+  const T=types(l);
+  h+='<span class="lab">Drops on this cell · '+esc(dayWord())+'</span>';
+  ORDER.filter(k=>T[k]).forEach(k=>{const c=T[k],open=S.open===k;
+    if(isSplit(l)&&(k===ORDER.find(x=>T[x]&&LC_TYPES.includes(x))||k===ORDER.find(x=>T[x]&&!LC_TYPES.includes(x)))){const lc=LC_TYPES.includes(k),pt=partTot(l,lc);
+      h+='<span class="lab part"><span>'+esc(partName(l,lc))+(lc?' · lift cell (A2, B1, C, D)':' · adapter cell')+'</span><span>'+fmt(pt.d)+'/'+pt.s+'</span></span>';}
+    const dd=c.d||[0,0,0],dq=c.dq||0;
+    const steps=dropPanel(k,l,c);
+    const moved=[dq?(dq>0?'+':'−')+fracWord(Math.abs(dq))+' pipe':''].concat([1,2].map(i=>dd[i]?(dd[i]>0?'+':'')+dd[i]+' '+STEPS[i].toLowerCase():'')).filter(Boolean).join(', ');
+    h+='<div class="trow'+(open?' open':'')+'"><div class="r1"><span class="code">'+k+'</span><span class="desc">'+esc(DESC[k])+'</span><span class="done">'+fmt(c.done)+'/'+c.scope+'</span></div>'+steps+
+      '<div class="today">'+r1(c.mhTotal)+' MH to date · '+esc(dayWord())+': '+(c.mh?r1(c.mh)+' MH':'no hours logged')+(moved?' · '+esc(moved):'')+(c.by?' · by '+esc(c.by):'')+'</div>';
+    h+=crewBlock(c,k,locName(l),S.data.crewNames);
+    h+='</div>';});
+  if(S.msg)h+='<div class="msg'+(S.msgBad?' bad':'')+'" role="status">'+esc(S.msg)+'</div>';
+  h+='<details><summary>Where this is saved</summary><div class="msg" style="margin-top:6px">The board is the record: every save is kept here. In the background each save is also copied to Smartsheet: crew hours and the day’s moves to the <b>Porterville Electrical Manhours Log</b>, and pipe / wire / terminated counts to <b>Porterville Electric</b>.</div></details>';
+  h+='</div>';el.innerHTML=h;
+  const sb=el.querySelector('.sb');if(sb&&keep)sb.scrollTop=keep;
+}
+function renderTally(){
+  const el=document.getElementById('tally');
+  if(!S.data){el.innerHTML='<tbody><tr><td class="msg">'+(S.err?esc(S.err):'Loading drop totals…')+'</td></tr></tbody>';return}
+  let TS=0,TD=0,TM=0,TT=0,rows='';
+  ORDER.forEach(k=>{let s=0,d=0,mh=0,today=0,chips='';
+    LOCS.forEach(l=>{const c=types(l)[k];if(!c||!c.scope)return;const dn=Math.min(c.done,c.scope);s+=c.scope;d+=dn;mh+=c.mhTotal;today+=c.mh;
+      chips+='<button type="button" class="ln'+(dn>=c.scope?' full':dn>0?' pt':'')+'" data-loc="'+l+'">'+chip(l)+' '+fmt(dn)+'/'+c.scope+'</button>'});
+    if(!s)return;TS+=s;TD+=d;TM+=mh;TT+=today;const pct=d/s*100;
+    rows+='<tr><td class="code">'+k+'</td><td class="desc">'+esc(DESC[k])+'</td><td><div class="pb"><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+fmt(d)+'/'+s+'</span></div></td><td><div class="lines">'+chips+'</div></td><td class="n">'+r1(today)+'</td><td class="n">'+r1(mh)+'</td><td class="n">'+(d?r1(mh/d):'—')+'</td></tr>'});
+  const pct=TS?TD/TS*100:0;
+  el.innerHTML='<thead><tr><th>Drop</th><th>Description</th><th>Done / scope</th><th>By cell</th><th class="n">MH '+esc(dayWord())+'</th><th class="n">MH to date</th><th class="n">MH / drop</th></tr></thead><tbody>'+rows+'</tbody>'+
+    '<tfoot><tr><td class="code">All</td><td class="desc">'+pct.toFixed(1)+'% complete</td><td><div class="pb"><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+fmt(TD)+'/'+TS+'</span></div></td><td></td><td class="n">'+r1(TT)+'</td><td class="n">'+r1(TM)+'</td><td class="n">'+(TD?r1(TM/TD):'—')+'</td></tr></tfoot>';
+}
+function renderStatus(){
+  const dot=document.getElementById('dot'),st=document.getElementById('stat'),bn=document.getElementById('banner');
+  if(S.err&&S.data){dot.className='dot err';st.textContent='Not updating: '+S.err}
+  else if(S.err){dot.className='dot err';st.textContent=S.err}
+  else if(S.data){dot.className='dot live';st.textContent='Saved on the board · updated '+new Date(S.stamp).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+  else{dot.className='dot';st.textContent='Connecting…'}
+  const n=S.data?S.data.unsynced:0;bn.hidden=!n;
+  if(n)bn.innerHTML=n+' saved '+(n===1?'change hasn’t':'changes haven’t')+' reached Smartsheet yet. They’re safe on the board and retry on the next save. <button class="btn" type="button" data-act="resync" style="margin-left:8px"'+(S.busy?' disabled':'')+'>Copy to Smartsheet now</button>';
+}
+function render(){renderStatus();renderKpis();renderGrid();renderSide();renderTally();if(MS_ON)renderMs()}
+var MS_ON=false; // set once the Milestones tab code below has loaded
+
+// ---------- server ----------
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const CODE_KEY='portervilleCrewCode',NAME_KEY='portervilleName';
+let CODE=store.get(CODE_KEY)||'',NAME=store.get(NAME_KEY)||'';
+async function api(action,extra){
+  const res=await fetch(CONFIG.url,{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.key},
+    body:JSON.stringify(Object.assign({action,v:2,code:CODE,name:NAME,date:S.date||undefined},extra||{}))});
+  let body=null;try{body=await res.json()}catch(e){}
+  if(!res.ok){const err=new Error((body&&body.message)||('The board’s server returned '+res.status+'.'));err.code=(body&&body.error)||('http_'+res.status);err.body=body||{};throw err}
+  return body;
+}
+function apply(d){S.data=d;S.date=d.date;S.stamp=Date.parse(d.fetchedAt)||Date.now();S.err=null;
+  const wd=document.getElementById('wd');wd.max=d.today;wd.value=d.date;
+  const min=new Date(d.today+'T12:00:00');min.setDate(min.getDate()-60);wd.min=min.toISOString().slice(0,10);}
+
+const gate=document.getElementById('gate'),gateMsg=document.getElementById('gate-msg');
+function showGate(msg){gate.hidden=false;gateMsg.textContent=msg||'';gateMsg.hidden=!msg;document.getElementById('who').value=NAME;setTimeout(()=>{const i=document.getElementById(NAME?'code':'who');if(i)i.focus()},50)}
+document.getElementById('gate-form').addEventListener('submit',e=>{e.preventDefault();
+  const n=document.getElementById('who').value.trim(),v=document.getElementById('code').value.trim();if(!n||!v)return;
+  NAME=n;CODE=v;store.set(NAME_KEY,n);store.set(CODE_KEY,v);gateMsg.hidden=true;load()});
+document.getElementById('signout').addEventListener('click',()=>{CODE='';store.del(CODE_KEY);S.data=null;render();showGate()});
+document.getElementById('wd').addEventListener('change',e=>{const v=e.target.value;if(!v)return;S.date=v;S.open=null;S.msg='';S.conflict=null;load()});
+
+// ---------- quick steps: show the click at once, save in order behind the scenes ----------
+let stepQueue=Promise.resolve(),stepsPending=0;
+// what = 'pipe' (val = % 0-100), 'wire' or 'term' (val = true / false); applies to every picked drop
+function dropClick(t,l,what,val){
+  const c=types(l)[t];if(!c)return;
+  const ns=pickOf(t,l).slice();if(!ns.length)return;
+  const ds=(c.drops||[]).map(d=>d.slice()),old=ns.map(n=>ds[n-1]||[0,0,0]);
+  if(what==='pipe'&&((val<WIRE_AT&&old.some(d=>d[1]))||(val<100&&old.some(d=>d[2]))))return;
+  if(what==='wire'&&val&&old.some(d=>d[0]<WIRE_AT))return;
+  if(what==='wire'&&!val&&old.some(d=>d[2]))return;
+  if(what==='term'&&val&&old.some(d=>!d[1]||d[0]<100))return;
+  const sum=a=>[a.reduce((x,d)=>x+d[0],0),a.filter(d=>d[0]>=100).length,a.filter(d=>d[1]).length,a.filter(d=>d[2]).length];
+  const before=sum(ds),doneBefore=c.done;
+  ns.forEach(n=>{const d=ds[n-1]=(ds[n-1]||[0,0,0]).slice();if(what==='pipe')d[0]=val;else if(what==='wire')d[1]=val?1:0;else d[2]=val?1:0});
+  const after=sum(ds);
+  c.drops=ds;c.cq=after[0]/25;c.s=after.slice(1);c.done=Math.round((0.65*after[0]/100+0.3*after[2]+0.05*after[3])*100)/100;
+  c.dq=Math.round(((c.dq||0)+(after[0]-before[0])/25)*100)/100;c.d=(c.d||[0,0,0]).map((x,i)=>x+after[i+1]-before[i+1]);c.dropsToday=Math.round(((c.dropsToday||0)+c.done-doneBefore)*100)/100;
+  S.pick=null;
+  const word=what==='pipe'?'pipe '+(val>=100?'complete':val>0?val+'% of the run':'not started'):(val?'':'took off ')+(what==='wire'?'wire pulled':'terminated');
+  stepsPending++;S.msg='Saving…';S.msgBad=false;render();
+  const payload={type:t,loc:l,ns,what},nm=locName(l);if(what==='pipe')payload.pct=val;else payload.on=!!val;
+  stepQueue=stepQueue.then(async()=>{
+    try{
+      const r=await api('drops',payload);stepsPending--;
+      if(!stepsPending){apply(r.data);S.msg=t+' '+ns.map(n=>'#'+n).join(', ')+' on '+nm+': '+word+'. Now '+fmt(r.result.done)+' of '+r.result.scope+' done. Saved.';S.msgBad=false}
+    }catch(e){
+      stepsPending--;S.msgBad=true;
+      if(e.code==='wrong_code'){CODE='';store.del(CODE_KEY);showGate('The crew code changed. Enter the new one.');S.msg='Not saved.'}
+      else if(e instanceof TypeError)S.msg='Lost connection while saving. The board is reloading to show what was saved.';
+      else S.msg='Not saved: '+e.message+' The board reloaded to show the current numbers.';
+      if(!stepsPending){const m=S.msg;await load();S.msg=m;S.msgBad=true}
+    }
+    render();
+  });
+}
+
+let loading=false;
+async function load(){
+  if(!CODE||!NAME){showGate();return}
+  if(loading)return;loading=true;
+  try{apply(await api('read'));gate.hidden=true}
+  catch(e){
+    if(e.code==='wrong_code'){CODE='';store.del(CODE_KEY);S.data=null;showGate('That crew code isn’t right. Ask your site lead for it.')}
+    else if(e.code==='future_date'||e.code==='old_date'||e.code==='bad_date'){S.date='';S.msg=e.message;S.msgBad=true;loading=false;return load()}
+    else if(e instanceof TypeError)S.err='can’t reach the board’s server. Check the connection; the board keeps the last numbers it had.';
+    else S.err=e.message;
+  }
+  loading=false;render();loadPrep();
+}
+setInterval(()=>{if(document.visibilityState==='visible'&&!S.busy&&!S.open&&!stepsPending)load()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!S.open&&!stepsPending)load()});
+document.getElementById('refresh').addEventListener('click',()=>{S.msg='';load()});
+document.getElementById('banner').addEventListener('click',async e=>{if(!e.target.closest('[data-act="resync"]')||S.busy)return;
+  S.busy=true;render();
+  try{const r=await api('resync');apply(r.data);S.msg=r.result.left?(r.result.left+' still not copied. Smartsheet may be down; try again later.'):'Everything is copied to Smartsheet.';S.msgBad=!!r.result.left}
+  catch(err){S.msg='Copy failed: '+err.message;S.msgBad=true}
+  S.busy=false;render()});
+
+async function write(action,payload,okText,keep){
+  S.busy=true;S.msg='Saving…';S.msgBad=false;S.conflict=null;render();
+  try{
+    const r=await api(action,payload);apply(r.data);if(keep)S.draft={crew:[],hrs:payload.hrs||S.draft.hrs,edit:null};else S.open=null;
+    S.msg=okText(r.result);
+  }catch(e){
+    S.msgBad=true;
+    if(e.code==='group_gone'){S.draft={crew:[],hrs:S.draft.hrs,edit:null};const m=e.message;await load();S.msg=m}
+    else if(e.code==='hours_mismatch'){S.conflict={t:payload.type,hrs:e.body.hrs,crew:e.body.crew||[]};S.msg=''}
+    else if(e.code==='wrong_code'){CODE='';store.del(CODE_KEY);showGate('The crew code changed. Enter the new one.');S.msg='Not saved.'}
+    else if(e instanceof TypeError)S.msg='Lost connection while saving. Click Refresh to see whether it went through before trying again.';
+    else S.msg='Not saved: '+e.message;
+  }
+  S.busy=false;render();
+}
+
+// ---------- crew groups ----------
+// A drop can have several crew groups on one day, each with its own hours each. Saved one group at a time.
+const GCOL=['#2F7FC8','#8A5CCF','#13939B','#C2508C','#6D7784','#A27A12'];
+const gcol=i=>GCOL[i%GCOL.length];
+function crewBlock(c,t,where,names){
+  const groups=c.groups||[],d=S.draft||{},open=S.open===t,ed=open&&d.edit!=null?d.edit:null,dis=S.busy?' disabled':'';
+  let h='';
+  if(groups.length){
+    h+='<div class="groups">'+groups.map((g,i)=>'<div class="grp'+(ed===g.g?' editing':'')+'" style="--gc:'+gcol(i)+'"><span class="who"><b>'+g.crew.length+' × '+g.hrs+' h = '+r1(g.mh)+' MH</b>'+esc(g.crew.join(', '))+'</span>'+
+      (open&&ed==null?'<button class="btn sm" type="button" data-act="gedit" data-g="'+g.g+'"'+dis+'>Change</button><button class="btn sm" type="button" data-act="gdel" data-g="'+g.g+'" aria-label="Remove crew group '+(i+1)+'"'+dis+'>Remove</button>':'')+'</div>').join('')+'</div>';
+    if(groups.length>1)h+='<div class="gtot"><span>'+esc(t)+' '+esc(dayWord())+'</span><span>'+r1(c.mh)+' MH</span></div>';
+  }
+  if(!open)return h+'<div><button class="btn" type="button" data-act="open" data-t="'+t+'"'+dis+'>'+(groups.length?'Add or change crew':'Log crew &amp; hours')+' for '+esc(dayWord())+'</button></div>';
+  const idx=ed!=null?groups.findIndex(g=>g.g===ed):groups.length,col=gcol(idx<0?groups.length:idx);
+  const owner={};groups.forEach((g,i)=>{if(g.g!==ed)g.crew.forEach(n=>{owner[n]=i})});
+  h+='<div class="gstep" style="--gc:'+col+'"><i class="gsw"></i>'+(ed!=null?'Changing group '+(idx+1)+'. Tap names to add or take off.':(groups.length?'Next group: pick names and hours, then add it.':'Who worked '+esc(t)+' on '+esc(where)+' '+esc(dayWord())+'? Pick names and hours, then add the group.'))+'</div>';
+  h+='<div class="crew" role="group" aria-label="Crew on '+esc(t)+'">'+names.map(n=>{
+    if(n in owner)return '<button type="button" class="cr used" style="--gc:'+gcol(owner[n])+'" disabled title="In group '+(owner[n]+1)+'. Change that group to move them.">'+esc(n)+'</button>';
+    const on=(d.crew||[]).includes(n);
+    return '<button type="button" class="cr'+(on?' pick':'')+'" style="--gc:'+col+'" data-act="crew" data-n="'+esc(n)+'" aria-pressed="'+on+'">'+esc(n)+'</button>'}).join('')+'</div>';
+  h+='<div class="hrs"><label for="hrs-'+t+'">Hours each</label><input id="hrs-'+t+'" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="'+d.hrs+'"></div>';
+  const k=(d.crew||[]).length;
+  if(ed!=null)h+='<div class="acts"><button class="btn primary" type="button" data-act="gsave"'+dis+'>'+(k?'Save group':'Remove group')+'</button><button class="btn" type="button" data-act="gcancel"'+dis+'>Cancel</button></div>';
+  else h+='<div class="acts"><button class="btn primary" type="button" data-act="gadd" id="gadd-'+t+'"'+(k&&!S.busy?'':' disabled')+'>'+addLabel(k,d.hrs)+'</button><button class="btn" type="button" data-act="cancel">Done</button></div>';
+  return h;
+}
+function addLabel(k,hrs){return k?'Add '+k+(k===1?' person':' people')+' at '+(hrs>0?hrs:'?')+' h':'Pick names to add a group'}
+function groupText(r,t,where){
+  return r.removed?('Removed a crew group from '+t+' on '+where+' for '+dayWord()+'.'):('Saved '+t+' on '+where+' for '+dayWord()+': '+r.crew.length+' × '+r.hrs+' h = '+r1(r.mh)+' MH.')}
+// a = action, b = button, t = drop type, c = that drop's numbers, base = {type, letter|loc}, where = "line L" / "LC233"
+function crewAct(a,b,t,c,base,where){
+  const hrsNow=()=>{const i=document.getElementById('hrs-'+t);return i?num(i.value):S.draft.hrs};
+  const okHrs=h=>{if(h>0&&h<=24)return true;S.msg='Enter the hours each person worked (more than 0, up to 24).';S.msgBad=true;render();return false};
+  if(a==='open'){const g=(c.groups||[]);S.open=t;S.msg='';S.draft={crew:[],hrs:g.length?g[g.length-1].hrs:10,edit:null};render();return true}
+  if(a==='cancel'){S.open=null;S.msg='';render();return true}
+  if(a==='crew'){S.draft.hrs=hrsNow();const n=b.dataset.n,i=S.draft.crew.indexOf(n);i<0?S.draft.crew.push(n):S.draft.crew.splice(i,1);render();return true}
+  if(a==='gadd'){const h=hrsNow();S.draft.hrs=h;if(!S.draft.crew.length)return true;if(!okHrs(h))return true;
+    write('crew',Object.assign({},base,{crew:S.draft.crew.slice(),hrs:h,group:'new'}),r=>groupText(r,t,where),true);return true}
+  if(a==='gedit'){const g=(c.groups||[]).find(x=>x.g===+b.dataset.g);if(!g)return true;S.msg='';S.draft={crew:g.crew.slice(),hrs:g.hrs,edit:g.g};render();return true}
+  if(a==='gcancel'){S.draft={crew:[],hrs:S.draft.hrs,edit:null};S.msg='';render();return true}
+  if(a==='gsave'){const h=hrsNow(),crew=S.draft.crew.slice();if(crew.length&&!okHrs(h))return true;
+    write('crew',Object.assign({},base,{crew,hrs:crew.length?h:0,group:S.draft.edit}),r=>groupText(r,t,where),true);return true}
+  if(a==='gdel'){const g=(c.groups||[]).find(x=>x.g===+b.dataset.g);if(!g)return true;
+    if(!confirm('Remove '+g.crew.join(', ')+' ('+g.hrs+' h each) from '+t+' on '+where+'?'))return true;
+    write('crew',Object.assign({},base,{crew:[],hrs:0,group:g.g}),r=>groupText(r,t,where),true);return true}
+  return false;
+}
+// keep the Add button's label in step with the hours box
+document.getElementById('side').addEventListener('input',e=>{const i=e.target;if(!i.id||i.id.indexOf('hrs-')!==0||!S.draft)return;
+  S.draft.hrs=num(i.value);const b=document.getElementById('gadd-'+i.id.slice(4));if(b)b.textContent=addLabel((S.draft.crew||[]).length,S.draft.hrs)});
+
+// ---------- circuit finder ----------
+const CIR=[];LOCS.forEach(l=>{for(const t in TAGS[l])TAGS[l][t].forEach((x,i)=>{if(x[1])CIR.push({l,t,n:i+1,tag:x[0],c:x[1]})})});
+function findCir(q){
+  q=q.toUpperCase().replace(/\s+/g,'');if(q.length<2)return null;
+  const m=/^([LH]\d+S?U?\d*)-(\d+)$/.exec(q);
+  if(m)return CIR.filter(x=>{const i=x.c.indexOf('-');return x.c.slice(0,i)===m[1]&&x.c.slice(i+1).split(',').includes(m[2])});
+  return CIR.filter(x=>x.c.startsWith(q));
+}
+function showCir(){const r=findCir(document.getElementById('cq').value),o=document.getElementById('cq-out');
+  o.innerHTML=!r?'':r.length?r.map(x=>'<button type="button" class="ln" data-l="'+esc(x.l)+'" data-t="'+x.t+'" data-n="'+x.n+'"><b>'+esc(x.c)+'</b> '+esc(locName(x.l)+' '+x.tag)+'</button>').join(''):'<span class="msg">No drop on the print has that circuit.</span>'}
+document.getElementById('cq').addEventListener('input',showCir);
+document.getElementById('cq-out').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;pick(b.dataset.l);S.pick={key:b.dataset.t+'|'+b.dataset.l,ns:[+b.dataset.n]};render();
+  const el=document.querySelector('#side .dp[aria-pressed="true"]');if(el)el.closest('.trow').scrollIntoView({block:'nearest'})});
+
+// ---------- events ----------
+function pick(l){S.sel=l;S.open=null;S.msg='';S.conflict=null;render();
+  if(window.matchMedia('(max-width: 900px)').matches)document.getElementById('side').scrollIntoView({behavior:'smooth',block:'start'})}
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(b)pick(b.dataset.loc)});
+document.getElementById('tally').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(!b)return;pick(b.dataset.loc);document.querySelector('.main').scrollIntoView({behavior:'smooth',block:'start'})});
+function hoursInput(){const i=document.getElementById('hrs-'+S.open);return i?num(i.value):S.draft.hrs}
+document.getElementById('side').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!S.data||S.busy)return;
+  const a=b.dataset.act,t=b.dataset.t||S.open,l=S.sel,c=t?types(l)[t]:null,nm=locName(l);
+  if(a==='pick'){const n=+b.dataset.n,cur=pickOf(t,l);S.pick={key:t+'|'+l,ns:cur.includes(n)?cur.filter(x=>x!==n):cur.concat(n).sort((x,y)=>x-y)};S.msg='';render();return}
+  if(a==='pickall'){S.pick={key:t+'|'+l,ns:Array.from({length:c?c.scope:0},(_,i)=>i+1)};S.msg='';render();return}
+  if(a==='pickclear'){S.pick=null;render();return}
+  if(a==='pipe'){dropClick(t,l,'pipe',+b.dataset.q);return}
+  if(a==='wire'||a==='term'){dropClick(t,l,a,b.dataset.on==='1');return}
+  else if(crewAct(a,b,t,c,{type:t,loc:l},nm)){}
+});
+
+
+// ---------- Prep / staging (proof of concept) ----------
+// Bulk prep hours not tied to a cell: buckeye-prep-api (table el2_prep). Allowance % and start date: Supabase → el_plan (prep_pct, prep_start).
+const PREP={data:null,pick:[],busy:false};
+CONFIG.prepUrl='https://vbfspyruvaoqmhuutphl.supabase.co/functions/v1/buckeye-prep-api';
+async function prepApi(action,extra){
+  const res=await fetch(CONFIG.prepUrl,{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.key},
+    body:JSON.stringify(Object.assign({action,site:'porterville',code:CODE,name:NAME,date:S.date||undefined},extra||{}))});
+  let body=null;try{body=await res.json()}catch(e){}
+  if(!res.ok){const err=new Error((body&&body.message)||('The prep server returned '+res.status+'.'));err.code=body&&body.error;throw err}
+  return body;
+}
+async function loadPrep(){
+  if(!CODE||!NAME)return;
+  try{PREP.data=await prepApi('read');renderKpis();if(!document.getElementById('prep-ov').hidden)renderPrep()}catch(e){/* board still works without prep */}
+}
+function renderPrep(){
+  const names=(S.data&&S.data.crewNames)||[];
+  document.getElementById('prep-m').textContent='Bulk prep for many drops · '+dayWord();
+  document.getElementById('prep-crew').innerHTML=names.map(n=>'<button type="button" class="cr'+(PREP.pick.includes(n)?' on':'')+'" data-n="'+esc(n)+'" aria-pressed="'+PREP.pick.includes(n)+'">'+esc(n)+'</button>').join('')||'<span class="msg">No crew list yet.</span>';
+  const h=num(document.getElementById('prep-hrs').value),c=PREP.pick.length;
+  document.getElementById('prep-sum').textContent=c?c+(c>1?' people':' person')+' × '+r1(h)+' h':'Pick who prepped';
+  document.getElementById('prep-tot').textContent=c&&h>0?r1(c*h)+' prep h':'';
+  document.getElementById('prep-save').disabled=PREP.busy||!c||!(h>0);
+  const d=PREP.data;
+  document.getElementById('prep-dayh').textContent='Prep logged '+dayWord()+(d?' · '+r1(d.dayMh)+' MH':'');
+  document.getElementById('prep-list').innerHTML=d&&d.entries.length?d.entries.map(e=>
+    '<div class="grp" style="--gc:#0F8A8A"><div class="who"><b>'+e.crew.length+' × '+r1(e.hrs)+' h = '+r1(e.mh)+' h</b>'+esc(e.crew.join(', '))+(e.by?' <span class="msg">· '+esc(e.by)+'</span>':'')+'</div><button class="btn sm" type="button" data-del="'+e.id+'">Remove</button></div>').join(''):'<p class="msg">None yet.</p>';
+}
+function openPrep(){if(!S.data)return;PREP.pick=[];document.getElementById('prep-msg').textContent='';document.getElementById('prep-ov').hidden=false;renderPrep();loadPrep();setTimeout(()=>document.getElementById('prep-close').focus(),30)}
+function closePrep(){document.getElementById('prep-ov').hidden=true;document.getElementById('prep-open').focus()}
+document.getElementById('prep-open').addEventListener('click',openPrep);
+document.getElementById('prep-close').addEventListener('click',closePrep);
+document.getElementById('prep-ov').addEventListener('click',e=>{if(e.target.id==='prep-ov')closePrep()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('prep-ov').hidden)closePrep()});
+document.getElementById('prep-hrs').addEventListener('input',renderPrep);
+document.getElementById('prep-crew').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;
+  PREP.pick=PREP.pick.includes(n)?PREP.pick.filter(x=>x!==n):PREP.pick.concat(n);renderPrep()});
+document.getElementById('prep-save').addEventListener('click',async()=>{
+  const h=num(document.getElementById('prep-hrs').value),m=document.getElementById('prep-msg');
+  if(!PREP.pick.length||!(h>0)||PREP.busy)return;PREP.busy=true;m.className='msg';m.textContent='Saving…';renderPrep();
+  try{PREP.data=await prepApi('add',{crew:PREP.pick,hrs:h});m.textContent='Saved '+r1(PREP.pick.length*h)+' prep hours.';PREP.pick=[]}
+  catch(e){m.className='msg bad';m.textContent='Not saved: '+e.message}
+  PREP.busy=false;renderPrep();renderKpis();if(H)loadHours();
+});
+document.getElementById('prep-list').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b||PREP.busy)return;
+  const m=document.getElementById('prep-msg');PREP.busy=true;m.className='msg';m.textContent='Removing…';
+  try{PREP.data=await prepApi('delete',{id:+b.dataset.del});m.textContent='Removed.'}catch(e2){m.className='msg bad';m.textContent=e2.message}
+  PREP.busy=false;renderPrep();renderKpis();if(H)loadHours();
+});
+
+// ---------- Hours vs budget tab ----------
+// Budget from el_budget (the Buckeye SOW: hours are the SOW row totals; percent complete uses the board's drop counts), progress and crew hours from this board, raw ELEC punches from the time clock.
+// Budget rows: Supabase → Table Editor → el_budget. Planned line: start/finish dates in el_plan.
+let TAB='board',H=null,hChart=null,chartLib=null,hLoading=false;
+const fmtH=n=>Math.round(n).toLocaleString('en-US');
+const r2=n=>(Math.round(n*100)/100).toFixed(2);
+const tone=x=>x==null?'':x>=1?'good':x>=0.9?'warn':'bad';
+const toneTxt=x=>x==null?'':x>=1?'tg-ok':x>=0.9?'tg-warn':'tg-bad';
+const wkLabel=wk=>new Date(wk+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+
+function setTab(t){
+  TAB=t;
+  document.getElementById('tab-board').hidden=t!=='board';
+  document.getElementById('tab-hours').hidden=t!=='hours';
+  document.getElementById('tab-ms').hidden=t!=='ms';
+  for(const x of ['board','hours','ms'])document.getElementById('tab-btn-'+x).setAttribute('aria-selected',String(t===x));
+  document.querySelector('.wdl').hidden=t!=='board';
+  try{history.replaceState(null,'',t==='hours'?'#hours':t==='ms'?'#milestones':location.pathname+location.search)}catch(e){}
+  if(t==='hours'){if(H)renderHours();loadHours()}
+  if(t==='ms')renderMs();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&b.dataset.tab!==TAB)setTab(b.dataset.tab)});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const L=['board','hours','ms'],n=L[(L.indexOf(TAB)+(e.key==='ArrowRight'?1:2))%3];setTab(n);document.getElementById('tab-btn-'+n).focus()});
+
+// ---------- Milestones tab ----------
+// Fed only by this board's power drops (step credit, same as the board). LC milestones = A2, B1, C, D drops on the cell; AIB/AOB/XIB/MIB milestones = the cell's other drops.
+// Controls (second tracker) connects later. IDF data wiring is a separate tracker and isn't weighted. SOW payment amounts are deliberately left off.
+const MS_CELLS=["224", "223", "MIB223", "222", "221", "BOTMAINT", "BL202", "220", "219", "218", "217", "216", "215", "214", "213", "212", "211"];
+const MS_AISLES=["6-7", "7-8", "8-9", "9-10", "10-11", "11-12", "12-13", "14-15", "15-16", "16-17", "17-18", "NOTSHOWN"];
+const MS_IDF=["IDF 223/224", "IDF 215/216", "IDF 212/213", "IDF row G", "IDF row K", "IDF row N"];
+function msPart(l,f){let d=0,s=0;const T=types(l);for(const k in T){if(!f(k))continue;d+=Math.min(T[k].done,T[k].scope);s+=T[k].scope}return{d,s,p:s?d/s*100:0}}
+const msAll=()=>true,msLc=k=>LC_TYPES.includes(k),msAc=k=>!LC_TYPES.includes(k);
+const msFlag=p=>p>=99.95?'<span class="ms-fl f">100% done</span>':p>=50?'<span class="ms-fl h">Past 50%</span>':p>0?'<span class="ms-fl ip">In progress</span>':'<span class="ms-fl ns">Not started</span>';
+const msCls=p=>p>=99.95?'f':p>=50?'h':'';
+const msBar=(p,c)=>'<div class="ms-trk'+(c?' '+c:'')+'"><i class="'+msCls(p)+'" style="width:'+Math.min(p,100)+'%"></i><span class="ms-mk" title="50%"></span></div>';
+function msRow(name,t){
+  const togo=t.p<50?'<span>'+fmt(Math.ceil((t.s*.5-t.d)*10)/10)+' drops\' worth of work to 50%</span>':'';
+  return '<div class="ms-rw"><span class="n">'+esc(name)+'</span><span class="c">'+t.s+' drops</span>'+msBar(t.p)+'<span class="p">'+t.p.toFixed(1)+'%</span><div class="ms-st">'+msFlag(t.p)+togo+'</div></div>'}
+MS_ON=true;
+const MS_HD='<div class="ms-rw hd"><span>Location</span><span>Scope</span><span>Power drops · dashed line = 50%</span><span style="text-align:right">%</span><span>Status</span></div>';
+function msGroup(key,list,word){
+  let s=0,d=0,h=0,f=0;const rows=list.map(([name,t])=>{s+=t.s;d+=t.d;if(t.p>=50)h++;if(t.p>=99.95)f++;return msRow(name,t)}).join('');
+  document.getElementById('ms-r-'+key).innerHTML=MS_HD+rows;
+  document.getElementById('ms-s-'+key).textContent=(s?(d/s*100).toFixed(1):'0.0')+'% of '+s+' drops · '+h+' of '+list.length+' '+word+' past 50%';
+  return {s,d,h,f,n:list.length}}
+function renderMs(){
+  if(TAB!=='ms')return;
+  if(!S.data){document.getElementById('ms-tot-p').textContent='–';document.getElementById('ms-tot-s').textContent=S.err?S.err:'Loading…';return}
+  const lcs=MS_CELLS.filter(isSplit).map(l=>['LC'+l,msPart(l,msLc)]);
+  const acs=MS_CELLS.map(l=>[locName(l),msPart(l,isSplit(l)?msAc:msAll)]);
+  const L=msGroup('lc',lcs,'lift cells'),A=msGroup('ac',acs,'cells'),I2=msGroup('ai',MS_AISLES.map(l=>[l==='NOTSHOWN'?'Not on print':'Bay '+l,msPart(l,msAll)]),'bays'),D=msGroup('idf',MS_IDF.map(l=>[l,msPart(l,msAll)]),'IDFs');
+  const S2=L.s+A.s+I2.s+D.s,E=L.d+A.d+I2.d+D.d,P=S2?E/S2*100:0;
+  document.getElementById('ms-tot-p').textContent=P.toFixed(1)+'%';
+  const tb=document.getElementById('ms-tot-bar');tb.style.width=P+'%';tb.className=msCls(P);
+  document.getElementById('ms-tot-s').textContent=fmt(Math.round(E*10)/10)+' of '+S2+' drops\' worth of credit · '+(P>=50?'past the 50% line':fmt(Math.ceil((S2*.5-E)*10)/10)+' drops\' worth of work to 50%');
+  document.getElementById('ms-kp').innerHTML=[['Lift cells past 50%',L],['Adapter cells past 50%',A],['Aisle bays past 50%',I2],['IDFs past 50%',D]]
+    .map(([l,g])=>'<div class="ms-k"><div class="l">'+l+'</div><div class="v">'+g.h+' / '+g.n+'</div><div class="s">'+g.f+' at 100%</div></div>').join('');
+}
+
+function loadChartLib(){
+  if(window.Chart)return Promise.resolve();
+  if(!chartLib)chartLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js';s.onload=res;s.onerror=()=>{chartLib=null;rej(new Error('chart'))};document.head.appendChild(s)});
+  return chartLib;
+}
+async function loadHours(){
+  const msg=document.getElementById('hv-msg');
+  if(!CODE){showGate();return}
+  if(hLoading)return;hLoading=true;
+  if(!H)msg.textContent='Loading hours…';
+  try{
+    const res=await fetch(CONFIG.hoursUrl,{method:'POST',headers:{'Content-Type':'application/json',apikey:CONFIG.key},body:JSON.stringify({site:'porterville',code:CODE})});
+    let body=null;try{body=await res.json()}catch(e){}
+    if(res.status===401){CODE='';store.del(CODE_KEY);showGate('That crew code isn’t right. Ask your site lead for it.');hLoading=false;return}
+    if(!res.ok)throw new Error((body&&body.message)||('The hours server returned '+res.status+'.'));
+    H=body;msg.textContent='';
+    try{await loadChartLib()}catch(e){msg.textContent='The chart couldn’t load. The numbers below are still current.'}
+    renderHours();
+  }catch(e){
+    msg.textContent=e instanceof TypeError?'Can’t reach the hours server. Check the connection and tap Refresh.':e.message;
+    msg.className='msg bad';
+  }
+  hLoading=false;
+}
+
+function renderHours(){
+  if(!H)return;
+  document.getElementById('hv-msg').className='msg';
+  document.getElementById('hv-body').hidden=false;
+  const W=H.weights;
+  const cells=Object.fromEntries(H.cells.map(c=>[c.drop_type,c]));
+  const mh=Object.fromEntries(H.mh.map(m=>[m.drop_type,m.mh||0]));
+  // prep (proof of concept): each drop type carries PCT of its drop hours since the prep start date; the rest is Prep ahead/over
+  const PP=H.prep||null,PCT=PP?PP.pct:0;
+  const allow=PP?Object.fromEntries(PP.dropType.map(d=>[d.drop_type,(d.mh||0)*PCT])):{};
+  const prepLogged=PP?PP.logged.reduce((x,w)=>x+(w.mh||0),0):0,prepAllowed=Object.values(allow).reduce((x,v)=>x+v,0),prepAO=prepLogged-prepAllowed;
+  const rows=H.budget.map(b=>{
+    const c=cells[b.drop_type],scope=c?c.scope:0;
+    const pct=c&&scope?(W[0]*c.s1+W[1]*c.s2+W[2]*c.s3)/scope:0;
+    const drops=mh[b.drop_type]||0,prepA=allow[b.drop_type]||0,spent=drops+prepA,earned=b.budget*pct;
+    return Object.assign({},b,{desc:DESC[b.drop_type]||b.description||'',scope,onBoard:!!c,pct,drops,prepA,spent,earned,ratio:spent>0?earned/spent:null});
+  }).sort((a,b)=>b.budget-a.budget);
+  const byType=Object.fromEntries(rows.map(r=>[r.drop_type,r]));
+  const tB=rows.reduce((s,r)=>s+r.budget,0),tE=rows.reduce((s,r)=>s+r.earned,0),tS=H.mh.reduce((s,m)=>s+(m.mh||0),0)+prepLogged;
+  const tR=tS>0?tE/tS:null,done=tB?tE/tB:0;
+
+  document.getElementById('hv-lede').innerHTML='Electrical has earned <b>'+fmtH(tE)+'</b> of its <b>'+fmtH(tB)+'</b> budgeted hours and spent <b>'+fmtH(tS)+'</b> crew hours getting there'+(prepLogged?' (including '+fmtH(prepLogged)+' prep hours)':'')+'.';
+  const ratioEl=document.getElementById('hv-ratio');ratioEl.textContent=tR==null?'–':r2(tR);ratioEl.className='hv-ratio '+toneTxt(tR);
+  document.getElementById('hv-note').innerHTML=tR==null?'No crew hours logged yet.':
+    'Earned ÷ spent. '+(tR>=1?'At or above 1.00, the work is coming in at or under budget.':'Below 1.00 means each hour spent is buying less than an hour of budgeted work.')+
+    (tE>0?' At this rate the full scope would take about <b>'+fmtH(tS/done)+'</b> hours against '+fmtH(tB)+' budgeted. The job is '+Math.round(done*100)+'% complete, so this forecast will move a lot early on.':'');
+
+  document.getElementById('hv-heat').innerHTML=rows.map(r=>{
+    const started=r.spent>0||r.pct>0,cls=!started?'':r.spent>0?tone(r.ratio):'good';
+    const rt=r.spent>0?' · '+r2(r.ratio):started?' · no hours':'';
+    return '<div class="cell '+cls+'" title="'+esc(r.desc)+'"><div class="t">'+esc(r.drop_type)+' <span>'+Math.round(r.pct*100)+'%</span></div><div class="d">'+esc(r.desc)+'</div><div class="n">'+fmtH(r.spent)+' / '+fmtH(r.budget)+' h'+rt+'</div></div>'}).join('');
+
+  const max=Math.max(...rows.map(r=>r.budget),1);
+  document.getElementById('hv-bars').innerHTML=rows.map(r=>{
+    const over=r.spent>0&&r.ratio<0.9;
+    const tick=r.spent>0?'<div class="act'+(over?' over':'')+'" style="left:'+Math.min(r.spent/r.budget*100,100)+'%"></div>':'';
+    const rt=r.spent>0?'<b class="'+toneTxt(r.ratio)+'">'+r2(r.ratio)+'</b>':'–';
+    return '<div class="brow"><div class="k"><b>'+esc(r.drop_type)+'</b><span>'+fmtH(r.budget)+' h</span></div><div style="width:'+(r.budget/max*100)+'%;min-width:24px"><div class="trk"><div class="ern" style="width:'+(r.pct*100)+'%"></div>'+tick+'</div></div><div class="v">'+fmtH(r.earned)+' / '+fmtH(r.spent)+' h · '+rt+(r.prepA>=0.5?'<br><small>'+fmtH(r.drops)+' drops + <span class="tg-prep">'+fmtH(r.prepA)+' prep</span></small>':'')+'</div></div>'}).join('')+
+    (PP&&(prepLogged||prepAllowed)?'<div class="brow" style="border-top:2px solid var(--grid)"><div class="k"><b class="'+(prepAO>0.5?'tg-bad':'tg-ok')+'">Prep ahead/over</b></div><div class="msg">'+fmtH(prepLogged)+' prep logged − '+fmtH(prepAllowed)+' charged to drop types ('+Math.round(PCT*100)+'% of their drop hours)</div><div class="v"><b class="'+(prepAO>0.5?'tg-bad':'tg-ok')+'">'+(prepAO>0?'+':'')+fmtH(prepAO)+' h</b></div></div>':'');
+
+  // weekly cumulative earned and spent
+  const weeks=[...new Set([...H.weekly.map(w=>w.wk),...H.clock.map(c=>c.wk)])].sort();
+  let cE=0,cS=0;const E=[],Sp=[],boardWk={};
+  const prepWk=PP?Object.fromEntries(PP.logged.map(w=>[w.wk,w.mh||0])):{};
+  if(PP)PP.logged.forEach(w=>{if(!weeks.includes(w.wk))weeks.push(w.wk)});weeks.sort();
+  weeks.forEach(wk=>{H.weekly.filter(x=>x.wk===wk).forEach(w=>{const b=byType[w.drop_type];cS+=w.mh||0;boardWk[wk]=(boardWk[wk]||0)+(w.mh||0);
+    if(b&&b.scope)cE+=(b.budget/b.scope)*(W[0]*w.d1+W[1]*w.d2+W[2]*w.d3)});
+    if(prepWk[wk]){cS+=prepWk[wk];boardWk[wk]=(boardWk[wk]||0)+prepWk[wk]}
+    E.push(Math.round(cE));Sp.push(Math.round(cS))});
+  // Progress carried over from Master Power drops (before the board kept daily step moves) has no week; count it in the first week.
+  const pre=Math.max(0,tE-cE);if(pre>=0.5&&E.length)for(let i=0;i<E.length;i++)E[i]+=Math.round(pre);
+  let P=null;
+  if(H.plan&&H.plan.plan_start&&H.plan.plan_finish){const a=Date.parse(H.plan.plan_start),z=Date.parse(H.plan.plan_finish);
+    P=weeks.map(wk=>{const t=Date.parse(wk)+7*864e5;return Math.round(tB*Math.min(Math.max((t-a)/(z-a),0),1))})}
+  document.getElementById('hv-plan-key').hidden=!P;
+  document.getElementById('hv-burn-how').textContent='Cumulative hours by week. When earned falls below spent, the job is using more hours than the finished work is worth.'+(pre>=0.5?' '+fmtH(pre)+' earned hours come from progress recorded before the board kept daily steps, so they’re counted in the first week.':'')+(P?'':' To add a planned line, enter start and finish dates in Supabase → Table Editor → el_plan.');
+  // time clock line: cumulative ELEC punch hours from the week the clock went live, starting from the board's spent total
+  // before that week so it lines up with the spent line (earlier weeks only have board hours)
+  const clockWk=Object.fromEntries(H.clock.map(c=>[c.wk,c.hrs||0]));
+  const firstClock=weeks.find(wk=>clockWk[wk]!=null);
+  let Ck=null;
+  if(firstClock){let run=0;Ck=weeks.map((wk,i)=>{if(wk<firstClock)return null;if(wk===firstClock)run=i?Sp[i-1]:0;run+=clockWk[wk]||0;return Math.round(run)})}
+  document.getElementById('hv-clock-key').hidden=!Ck;
+  if(Ck)document.getElementById('hv-burn-how').textContent+=' The purple line is time clock hours for ELEC employees, starting the week the clock went live from the board’s total up to then; when it runs above spent, hours worked aren’t all being logged on the board.';
+
+  // time clock rating (Dec 2026): earned ÷ time clock hours is the headline once the clock has hours; the crew-logged
+  // rating and the unlogged hours sit under it. Time clock total = board hours before the clock went live + clock hours since.
+  const subEl=document.getElementById('hv-sub');
+  const tC=Ck?Ck[Ck.length-1]:null;
+  if(tC>0){
+    const tcR=tE/tC,unl=tC-tS;
+    document.getElementById('hv-lede').innerHTML='Electrical has earned <b>'+fmtH(tE)+'</b> of its <b>'+fmtH(tB)+'</b> budgeted hours. The time clock shows <b>'+fmtH(tC)+'</b> hours paid getting there; <b>'+fmtH(tS)+'</b> of them are logged on the board'+(typeof prepLogged!=='undefined'&&prepLogged?' (including '+fmtH(prepLogged)+' prep hours)':'')+'.';
+    ratioEl.textContent=r2(tcR);ratioEl.className='hv-ratio '+toneTxt(tcR);
+    document.getElementById('hv-note').innerHTML='Earned ÷ time clock hours: every paid hour, logged on the board or not. '+
+      (tcR>=1?'At or above 1.00, the work is coming in at or under budget.':'Below 1.00 means each paid hour is buying less than an hour of budgeted work.')+
+      (tE>0?' At this rate the full scope would take about <b>'+fmtH(tC/done)+'</b> paid hours against '+fmtH(tB)+' budgeted. The job is '+Math.round(done*100)+'% complete, so this forecast will move a lot early on.':'');
+    subEl.innerHTML='<span><b class="'+toneTxt(tR)+'">'+(tR==null?'–':r2(tR))+'</b>Crew-logged rating<small>earned ÷ hours logged on the board</small></span>'+
+      '<span><b class="'+(unl>tC*0.1?'tg-bad':'')+'">'+fmtH(Math.max(0,unl))+' h</b>Not logged on the board<small>time clock minus board hours since the clock went live</small></span>'+
+      '<span style="flex-basis:100%"><small>Time clock hours are raw punches before lunch deductions, so the time clock rating reads a little low.'+((H.clockNotes||[]).some(n=>n.adj)?' Manual adjustments are included (see Weekly burn).':'')+'</small></span>';
+    subEl.hidden=false;
+  }else subEl.hidden=true;
+  drawBurn(weeks,E,Sp,P,Ck);
+  // prep ahead/over section
+  const hp=document.getElementById('hv-prep');hp.hidden=!PP;
+  if(PP){
+    const aoC=prepAO>0.5?'tg-bad':'tg-ok';
+    document.getElementById('hv-prep-kpis').innerHTML=
+      '<div class="kpi prep"><span class="l">Prep allowance</span><span class="v">'+Math.round(PCT*1000)/10+'%</span><span class="s">of drop hours since '+wkLabel(PP.start)+'</span></div>'+
+      '<div class="kpi"><span class="l">Prep logged</span><span class="v">'+fmtH(prepLogged)+' h</span><span class="s">helpers, not tied to a cell</span></div>'+
+      '<div class="kpi"><span class="l">Charged to drop types</span><span class="v">'+fmtH(prepAllowed)+' h</span><span class="s">'+Math.round(PCT*1000)/10+'% × '+fmtH(PP.dropType.reduce((x,d)=>x+(d.mh||0),0))+' drop h</span></div>'+
+      '<div class="kpi" style="border-left:4px solid var(--'+(prepAO>0.5?'bad':'ok')+')"><span class="l">Prep ahead/over</span><span class="v '+aoC+'">'+(prepAO>0?'+':'')+fmtH(prepAO)+' h</span><span class="s">'+(prepAO>0.5?'prepped ahead of install, or over the allowance':prepAO<-0.5?'under the allowance':'even')+'</span></div>';
+    document.getElementById('hv-prep-how').textContent='Each drop type carries '+Math.round(PCT*1000)/10+'% of its drop hours for prep; that share is set when the hours are logged and doesn’t move later. Prep logged above that sits in Prep ahead/over: it goes up when helpers prep or stage ahead and comes back down as crews work drops. If it keeps climbing once all drop types are underway, the allowance is too low. Allowance and start date: Supabase → Table Editor → el_plan (prep_pct, prep_start).';
+    const dw=Object.fromEntries(PP.dropWk.map(w=>[w.wk,w.mh||0]));
+    const pw=[...new Set([...PP.dropWk.map(w=>w.wk),...PP.logged.map(w=>w.wk)])].sort();let run=0;
+    const tr=pw.map(wk=>{const d=dw[wk]||0,l=prepWk[wk]||0,a=d*PCT,ao=l-a;run+=ao;
+      return '<tr><td>'+wkLabel(wk)+'</td><td>'+fmtH(d)+'</td><td class="tg-prep">'+fmtH(l)+'</td><td>'+fmtH(a)+'</td><td class="'+(ao>0.5?'tg-bad':'tg-ok')+'">'+(ao>0?'+':'')+fmtH(ao)+'</td><td class="'+(run>0.5?'tg-bad':'tg-ok')+'">'+(run>0?'+':'')+fmtH(run)+'</td></tr>'});
+    document.querySelector('#hv-prep-tbl tbody').innerHTML=tr.reverse().join('')||'<tr><td colspan="6" style="text-align:left">Nothing logged since '+wkLabel(PP.start)+' yet.</td></tr>';
+  }
+  // manual time clock adjustments (Supabase → Table Editor → el_clock_adj)
+  const cn=(H.clockNotes||[]).filter(n=>n.adj);const cnEl=document.getElementById('hv-clock-note');
+  cnEl.hidden=!cn.length;cnEl.innerHTML=cn.length?'<b>Time clock adjusted:</b> '+cn.map(n=>'week of '+wkLabel(n.wk)+' '+(n.adj<0?'−':'+')+fmtH(Math.abs(n.adj))+' h').join(', ')+(cn.some(n=>n.note)?'. '+esc([...new Set(cn.map(n=>n.note).filter(Boolean))].join('; '))+'.':'.'):'';
+
+  const clock=Object.fromEntries(H.clock.map(c=>[c.wk,c.hrs]));
+  const clockAdj=Object.fromEntries(H.clock.filter(c=>c.adj).map(c=>[c.wk,c.adj]));
+  document.querySelector('#hv-clock tbody').innerHTML=weeks.slice().reverse().map(wk=>{const b=boardWk[wk]||0,c=clock[wk];const gap=c==null?null:c-b;
+    return '<tr><td>'+wkLabel(wk)+'</td><td>'+fmtH(b)+'</td><td>'+(c==null?'–':fmtH(c)+(clockAdj[wk]?' <small>('+(clockAdj[wk]<0?'−':'+')+fmtH(Math.abs(clockAdj[wk]))+' adj.)</small>':''))+'</td><td class="'+(gap!=null&&gap>c*0.1?'tg-bad':'')+'">'+(gap==null?'–':fmtH(gap))+'</td></tr>'}).join('');
+
+  const flags=[];
+  rows.forEach(r=>{
+    if(r.onBoard&&r.sow_qty!=null&&r.sow_qty!==r.scope)flags.push(esc(r.drop_type)+': the SOW has '+r.sow_qty+' drops, the board has '+r.scope+', so its budget is scaled to the board’s count ('+fmtH(r.budget)+' h).');
+    if(!r.onBoard)flags.push(esc(r.drop_type)+' ('+fmtH(r.budget)+' h) isn’t a drop type on the board, so it can’t earn hours yet.');
+  });
+  H.cells.forEach(c=>{if(!byType[c.drop_type])flags.push(esc(c.drop_type)+' is on the board but has no budget row.')});
+  const clockTot=H.clock.reduce((s,c)=>s+(c.hrs||0),0),boardSince=weeks.filter(wk=>clock[wk]!=null).reduce((s,wk)=>s+(boardWk[wk]||0),0);
+  if(clockTot-boardSince>40)flags.push('Since the time clock went live, ELEC punches total '+fmtH(clockTot)+' hours but the board has '+fmtH(boardSince)+'. The difference isn’t in the earned-vs-spent numbers above.');
+  document.getElementById('hv-flags').innerHTML=flags.length?flags.map(f=>'<li>'+f+'</li>').join(''):'<li>Nothing to sort out.</li>';
+
+  document.getElementById('hv-method').textContent='Earned = budget hours × percent complete, where each drop counts '+Math.round(W[0]*100)+'% at conduit / pipe, '+Math.round((W[0]+W[1])*100)+'% at wire pulled and 100% at terminated. Spent = crew members × hours each, as logged on the board'+(PP?', plus prep hours (each drop type carries '+Math.round(PCT*1000)/10+'% of its drop hours since '+wkLabel(PP.start)+'; the rest is Prep ahead/over)':'')+'. Budget = Buckeye SOW hours per drop × Porterville’s drop count, until there is a Porterville SOW. FL1, FL2 and FL4 weren’t on the Buckeye SOW, so they use estimates from similar transformer drops: 42 h each for FL1 and FL2, 33 h each for FL4. Budget rows live in Supabase → Table Editor → el_budget. Updated '+new Date(H.fetchedAt).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.';
+}
+
+function drawBurn(labels,E,Sp,P,Ck){
+  if(!window.Chart)return;
+  const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim();
+  const ds=[
+    {label:'Earned',data:E,borderColor:col('--done'),backgroundColor:col('--done'),borderWidth:2.5,pointRadius:3,tension:.15},
+    {label:'Spent',data:Sp,borderColor:col('--ink'),backgroundColor:col('--ink'),borderWidth:2.5,pointRadius:3,borderDash:[6,4],tension:.15}];
+  if(Ck)ds.push({label:'Time clock',data:Ck,borderColor:'#8A5CCF',backgroundColor:'#8A5CCF',borderWidth:2.5,pointRadius:3,tension:.15,spanGaps:false});
+  if(P)ds.push({label:'Planned',data:P,borderColor:col('--muted'),borderWidth:2,pointRadius:0,borderDash:[2,4]});
+  if(hChart)hChart.destroy();
+  hChart=new Chart(document.getElementById('hv-burn'),{type:'line',data:{labels:labels.map(wkLabel),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw==null?null:c.dataset.label+': '+fmtH(c.raw)+' h'}}},
+      scales:{x:{grid:{display:false},ticks:{color:col('--muted')}},y:{beginAtZero:true,grid:{color:col('--line')},ticks:{color:col('--muted'),callback:v=>fmtH(v)}}}}});
+}
+
+render();
+load();
+if(location.hash==='#hours')setTab('hours');
+else if(location.hash==='#milestones')setTab('ms');
+})();
+</script>
+</body>
+</html>
